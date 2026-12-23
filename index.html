@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穩起身專案第四版報告</title>
+<style>
+  :root{--ink:#1f2a2e;--muted:#5b6b70;--line:#d9e1e2;--bg:#f7f5f0;--card:#fff;--wood:#b98552;--steel:#4a6a78;--accent:#d9572b;--safe:#2f7d5b;--warn:#b7791f;--soft:#eef3f1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;font-size:16px}
+  header{background:linear-gradient(135deg,#21434f,#2f6d63);color:#fff;padding:52px 24px 40px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header .tag{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:2px 12px;font-size:13px}
+  header h1{font-size:32px;margin:14px 0 8px;line-height:1.35}
+  header p{max-width:780px;opacity:.93;margin:6px 0 0}
+  nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+  nav .wrap{display:flex;gap:16px;overflow-x:auto;padding:10px 24px;font-size:14px}
+  nav a{color:var(--steel);text-decoration:none;white-space:nowrap}
+  section{padding:42px 0 6px}
+  h2{font-size:24px;margin:0 0 6px;border-left:6px solid var(--accent);padding-left:12px}
+  h3{font-size:18.5px;margin:26px 0 8px}
+  .lead{color:var(--muted);margin:4px 0 16px}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px;margin:10px 0 18px}
+  th,td{border:1px solid var(--line);padding:8px 11px;vertical-align:top;text-align:left}
+  th{background:#e9efee;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card h4{margin:0 0 6px;font-size:16px}
+  .fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin:14px 0}
+  .fig svg{width:100%;height:auto;display:block}
+  .fig figcaption{font-size:13.5px;color:var(--muted);padding:8px 4px}
+  .callout{background:var(--soft);border-left:4px solid var(--safe);padding:12px 16px;border-radius:6px;margin:14px 0}
+  .callout.warn{background:#fdf5e6;border-color:var(--warn)}
+  .tag-s{display:inline-block;font-size:12.5px;border-radius:99px;padding:0 9px;white-space:nowrap}
+  .t-obs{background:#e1f1e8;color:var(--safe)} .t-self{background:#e3edf6;color:#2c5f8a} .t-care{background:#efe6f6;color:#6b3f8f} .t-sim{background:#f3e3dc;color:var(--accent)} .t-tbd{background:#fbefd9;color:var(--warn)}
+  .decision{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .go{border-top:5px solid var(--safe)} .hold{border-top:5px solid var(--warn)}
+  footer{margin-top:40px;padding:26px 0 48px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  footer a{color:var(--steel)}
+  @media (max-width:760px){.decision{grid-template-columns:1fr} header h1{font-size:26px}}
+  @media print{nav{display:none} body{background:#fff}}
+
+  /* ---- 動畫 ---- */
+  .progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),#f0a35e);z-index:20}
+  nav a{position:relative;transition:color .25s}
+  nav a.active{color:var(--accent);font-weight:700}
+  nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--accent);border-radius:2px}
+  header{background:linear-gradient(135deg,#21434f,#2f6d63,#2b5a68,#21434f);background-size:300% 300%;animation:grad 16s ease-in-out infinite alternate}
+  @keyframes grad{from{background-position:0% 30%}to{background-position:100% 70%}}
+  header .tag,header h1,header p{animation:hero .9s cubic-bezier(.2,.7,.2,1) both}
+  header h1{animation-delay:.12s} header p{animation-delay:.3s}
+  @keyframes hero{from{opacity:0;transform:translateY(18px)}}
+  .js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .rv.in{opacity:1;transform:none}
+  .card{transition:transform .25s,box-shadow .25s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(33,67,79,.12)}
+  .tag-s{transition:transform .2s} tr:hover .tag-s{transform:scale(1.08)}
+  .js .gate-item{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;transform-box:fill-box}
+  .js .gate-item.on{opacity:1;transform:none}
+  .js .radar-poly{transform:scale(0);transform-origin:320px 270px;transform-box:view-box;transition:transform 1.1s cubic-bezier(.2,.8,.2,1.15)}
+  .js .radar-poly.on{transform:scale(1)}
+  .playbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 4px 2px}
+  .playbar button{font:inherit;font-size:15px;font-weight:700;color:#fff;background:var(--safe);border:0;border-radius:99px;padding:7px 18px;cursor:pointer;transition:background .2s,transform .2s}
+  .playbar button:hover{background:#25664a;transform:scale(1.04)}
+  .playbar button:disabled{background:#8fb5a3;cursor:default;transform:none}
+  #stepText{font-size:15px;color:var(--ink);font-weight:600;min-height:1.5em;transition:opacity .3s}
+  .stepdots{display:flex;gap:6px}
+  .stepdots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .3s}
+  .stepdots i.on{background:var(--safe)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .gate-item{opacity:1!important;transform:none!important}.js .radar-poly{transform:none!important}}
+  @media print{.js .rv,.js .gate-item{opacity:1!important;transform:none!important}.js .radar-poly{transform:none!important}.progress,.playbar{display:none}}
+
+  .vtabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 4px 10px}
+  .vtabs button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
+  .vtabs button.b.on{border-color:#B8461F;background:#B8461F;color:#fff}
+  .vtabs button.a.on{border-color:var(--safe);background:var(--safe);color:#fff}
+  .playbar button.ghost{background:#fff;color:var(--steel);border:2px solid var(--line)}
+  .playbar button.ghost:hover{background:var(--soft)}
+  .steplist{list-style:none;margin:10px 4px 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+  .steplist li{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.55;background:#fff;transition:background .3s,border-color .3s,transform .3s}
+  .steplist li b{display:block;font-size:14.5px;color:var(--ink)}
+  .steplist .bad{color:#B8461F}.steplist .good{color:var(--safe)}
+  .steplist li.now{border-color:var(--accent);background:#fff4ec;transform:translateY(-2px)}
+  #sv-warn-c{transform-box:fill-box;transform-origin:center;animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(.85);opacity:1}50%{transform:scale(1.15);opacity:.55}}
+
+  .t-photo{background:#e8eef7;color:#3b5d8a}
+  .limbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 4px 0}
+  .limbs div{background:var(--soft);border-radius:10px;padding:6px 12px;font-size:14px}
+  .limbs div span{display:block;font-size:12.5px;color:var(--muted)}
+  .limbs div b{font-size:15px}
+  .playbar label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+  #nextBtn{display:none;background:var(--accent)}
+  #nextBtn.show{display:inline-block;animation:hero .4s ease both}
+  .steplist li.hold b::after{content:"（停格）";font-size:12px;color:var(--accent);font-weight:700}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--steel)}
+  .q{font-size:19px;font-weight:700;background:#21434f;color:#fff;border-radius:12px;padding:16px 20px;margin:14px 0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header><div class="wrap">
+  <span class="tag">輔具設計思考 期末專案 · 第四版 · 2026-12-18</span>
+  <h1>「穩起身」坐站扶持方案<br>第四版：先證明這套動作在她家做得到</h1>
+  <p>本報告中的「十人跨領域小組」與各次會議皆為<b>課堂模擬角色</b>，由報告作者以設計思考方法推演；非真實專業人員會議。個案資料依來源逐項標示。</p>
+</div></header>
+
+<nav><div class="wrap"><a href="#decision">主問題</a><a href="#changes">第四版修正</a><a href="#evidence">個案證據</a><a href="#plan">動畫</a><a href="#handover">動作分解</a><a href="#visit">家訪實測</a><a href="#mech">承重與握把</a><a href="#sensor">感測</a><a href="#people">接手</a><a href="#gates">驗證門檻</a><a href="#fund">補助</a><a href="#ud">通用設計</a><a href="#refs">待實測</a></div></nav>
+
+<main class="wrap">
+
+<section id="decision">
+  <h2>一、第四版的主問題與開發決策</h2>
+  <div class="q">在劉奶奶家現有空間與右側無力的條件下，哪一種座椅與扶持點配置，能讓她安全完成起身、轉身、握住助行器及坐回？</div>
+  <p class="lead">第三版已能支持到宅量測、不承重模型與非人體結構測試，但還不能支持劉奶奶用原型起身。第四版不加新功能，只做三件事：<b>家訪實測表</b>、<b>失效風險與停止條件表</b>、<b>以實測尺寸重畫俯視動線</b>。三份資料完成後，才決定要繼續研發夾式握把 B，還是改走其他結構。</p>
+  <div class="decision">
+    <div class="card go"><h4>同意進入</h4><ul><li>到宅量測與 PT／OT 評估（家訪實測表）</li><li>不承重的尺寸模型</li><li>非人體結構測試，第一關是「原藤椅能否作承重結構」</li></ul></div>
+    <div class="card hold"><h4>暫不進入</h4><ul><li>劉奶奶使用原型起身或坐下</li><li>獨自使用、床邊安裝</li><li>正式警示通知服務</li></ul></div>
+  </div>
+</section>
+
+<section id="changes">
+  <h2>二、模擬第四次跨領域會議：第四版修正</h2>
+  <p class="lead">小組（模擬角色）依第三輪兩份回饋修正：一份針對工程、個案證據與補助，一份針對動畫腳本。</p>
+  <table>
+    <tr><th style="width:17%">議題</th><th>回饋指出</th><th>第四版修正</th></tr>
+    <tr><td>藤椅能否承重</td><td>夾式握把 B 把力量傳回輕藤椅；止滑腳墊只處理滑動，不能證明藤條不裂、接點不鬆、椅子不翻</td><td>「原藤椅可作承重結構」設為第一個決策門檻；不通過就改比較穩固扶手椅或經專業評估的獨立扶持點，不以加厚鋼板宣稱安全</td></tr>
+    <tr><td>接上助行器那一刻</td><td>動畫太順；換手同時考驗右手握力、雙腳轉向、平衡與茶几前空間</td><td>拆成三格停格：站穩握 B → 右手握住助行器、腳步轉向 → 左手離開 B；每格標出雙手雙腳位置；空間不足列為停止條件</td></tr>
+    <tr><td>增高墊 A</td><td>「膝蓋不高於髖部」「省力」仍是預期；太高、太軟會影響腳掌著地</td><td>量未受壓／受壓座高、座深、雙腳著地與坐回位移；先測平面墊</td></tr>
+    <tr><td>用語太肯定</td><td>綠色勾勾與「沾濕也不滑」「不會落空」說得比證據滿</td><td>改為「預期改善／待測試」；現況動畫改為「可能出現」</td></tr>
+    <tr><td>俯視圖</td><td>標了淨空不足，人物卻順利轉身</td><td>路線改標「待確認路徑」，加上 D1–D4 待量尺寸</td></tr>
+    <tr><td>坐回椅子</td><td>只寫「順序相反」</td><td>新增坐回動畫：找椅面、轉身對位、控制下降</td></tr>
+    <tr><td>個案證據</td><td>部分事實未必是親眼觀察</td><td>每句標「現場目擊／本人說／他人說／照片可見／推測」，加日期與紀錄方式欄</td></tr>
+    <tr><td>跌倒評估</td><td>只看扶手強度不夠</td><td>家訪實測表納入頭暈或姿勢性血壓、足部疼痛與鞋具、用藥、家中障礙物</td></tr>
+    <tr><td>補助資料</td><td>「首批 17 件」已過時</td><td>依 2026-12-08 平台公告更新，附查詢日期；不以產品名稱判定給付類別</td></tr>
+    <tr><td>校對</td><td>章節順序錯、方案甲乙寫反</td><td>已修正</td></tr>
+  </table>
+  <details><summary>第三版修正紀錄（展開）</summary><table>
+    <tr><th style="width:17%">議題</th><th>評審指出</th><th>第三版修正</th></tr>
+    <tr><td>報告可信度</td><td>「小組會議」容易被誤認為真人開會；「已確認」缺紀錄</td><td>標題與各段明寫「模擬角色」；新增個案證據表，逐項標來源</td></tr>
+    <tr><td>動線配置</td><td>第二版圖一把助行器畫在扶手與置物台外側，站起後無法換手</td><td>新增俯視動線圖；看過訪視照片後再修正：茶几固定在前方，助行器改停右前方空隙，加入轉身步驟</td></tr>
+    <tr><td>防翻倒</td><td>獨立寬底座要嘛太寬會絆倒、卡助行器，要嘛太重無法搬運</td><td>放棄寬底座；比較「夾在藤扶手前端的延伸握把（配止滑腳墊、前腳鋼板）」與「頂天立地張力桿」</td></tr>
+    <tr><td>扶手結構</td><td>單立柱 T 型握把應力集中、易晃動</td><td>藤椅已有扶手但偏低偏圓，改為加裝高位延伸握把 B</td></tr>
+    <tr><td>增高座墊</td><td>硬墊放在軟坐墊上會前滑、側陷</td><td>加剛性底板分散下陷、繞過椅背的固定帶；「前緣微下傾」改為待比較選項</td></tr>
+    <tr><td>換手細節</td><td>左手離開扶手那一刻靠什麼維持平衡未說明</td><td>PT 先用現有助行器、不裝卡榫試出順序；卡榫研發暫停</td></tr>
+    <tr><td>感測定義</td><td>「坐墊壓力消失但未完成起身」無法分辨站起走開或滑落地面</td><td>刪除此規則；改為「起身嘗試失敗」「久坐未動」「久未回床」，低位靜止只在毫米波驗證後才納入</td></tr>
+    <tr><td>離線通知</td><td>每日自檢無法在斷電斷網時立即通知</td><td>改為外部伺服器接收定期心跳訊號，逾時才通知</td></tr>
+    <tr><td>夜間接手</td><td>有流程表，但沒有確認過的接手人</td><td>改寫為「待確認的流程草案」，未確認前不稱安全網</td></tr>
+    <tr><td>驗證方法</td><td>預設每次 10 次起身；只記錄期間無法估計漏報</td><td>試用次數由 PT 現場決定；日常誤報與「安全控制下模擬異常的辨識」分開記錄</td></tr>
+    <tr><td>床邊版</td><td>需要自己的人體試用門檻；下床側未知</td><td>新增床邊版門檻；待實測清單加入下床側與床墊下陷深度</td></tr>
+    <tr><td>訪視照片（3.1）</td><td>照片顯示她坐單人藤椅、前方茶几固定、助行器停右側並掛袋</td><td>重畫俯視圖與側面人像；助行器改停右前方；B 改為左扶手前端的高位延伸握把；藤椅加止滑；置物盒取代掛袋</td></tr>
+    <tr><td>補助</td><td>6 萬元已含無障礙改善 2 萬元；首批無移位類；已用第一組者須等效期屆滿</td><td>全部更正；模組 E 的商業定位改寫</td></tr>
+    <tr><td>競品</td><td>只有產品類型，不能稱競品分析</td><td>改名「初步替代方案比較」，待補實際型號與價格</td></tr>
+  </table></details>
+</section>
+
+<section id="evidence">
+  <h2>三、個案證據表</h2>
+  <p class="lead">每句個案事實標出來源：<span class="tag-s t-obs">現場目擊</span> <span class="tag-s t-photo">照片可見</span> <span class="tag-s t-self">本人說</span> <span class="tag-s t-care">他人說</span> <span class="tag-s t-sim">推測</span> <span class="tag-s t-tbd">待確認</span>。日期與紀錄方式請於繳交前依實際訪視紀錄補上；來源若與下表不同，以實際紀錄為準。</p>
+  <table>
+    <tr><th style="width:20%">項目</th><th>內容</th><th style="width:15%">來源</th><th style="width:16%">日期／紀錄方式</th></tr>
+    <tr><td>病史</td><td>中風後右側較弱</td><td><span class="tag-s t-care">他人說</span></td><td>＿＿／待核對病歷或照管紀錄</td></tr>
+    <tr><td>居住</td><td>獨居</td><td><span class="tag-s t-care">他人說</span></td><td>＿＿</td></tr>
+    <tr><td>步行輔具</td><td>ㄇ型折疊助行器</td><td><span class="tag-s t-photo">照片可見</span></td><td>訪視照片</td></tr>
+    <tr><td>矯正指套</td><td>右腳大拇趾矯正指套，戴了會痛，所以不常戴</td><td><span class="tag-s t-self">本人說</span></td><td>＿＿／訪談筆記</td></tr>
+    <tr><td>早上作息</td><td>05:00 起床，由居服員馬阿姨協助下床、洗漱、早餐</td><td><span class="tag-s t-care">他人說</span></td><td>＿＿（若未親眼見）</td></tr>
+    <tr><td>午、晚餐</td><td>由黃先生協助</td><td><span class="tag-s t-care">他人說</span></td><td>＿＿</td></tr>
+    <tr><td>走廊練走</td><td>來回約 4–6 公尺（目測），走到疲累為止</td><td><span class="tag-s t-obs">現場目擊</span></td><td>＿＿／目測，未量</td></tr>
+    <tr><td>座椅</td><td>單人藤椅，兩側弧形藤扶手，鋪條紋坐墊；左側為長藤椅；座面約到小腿高度</td><td><span class="tag-s t-photo">照片可見</span></td><td>訪視照片；高度未量</td></tr>
+    <tr><td>轉位費力</td><td>助行器與低藤椅之間轉位需花較大力氣</td><td><span class="tag-s t-obs">現場目擊</span></td><td>＿＿</td></tr>
+    <tr><td>椅前空間</td><td>玻璃茶几緊貼椅前、桌面堆滿物品；位置不動</td><td><span class="tag-s t-photo">照片可見</span></td><td>訪視照片；不移動為照顧決定</td></tr>
+    <tr><td>助行器停放</td><td>停在她右側（無力側），掛著塑膠袋等袋子</td><td><span class="tag-s t-photo">照片可見</span></td><td>訪視照片</td></tr>
+    <tr><td>地面</td><td>磨石子地；椅旁與茶几下有袋子、雜物</td><td><span class="tag-s t-photo">照片可見</span></td><td>訪視照片</td></tr>
+    <tr><td>夜間如廁</td><td>夜裡會獨自起床上廁所</td><td><span class="tag-s t-self">本人說</span>／<span class="tag-s t-care">他人說</span></td><td>＿＿／待確認是誰說的</td></tr>
+    <tr><td>通報意願</td><td>同意通知居服員與黃先生</td><td><span class="tag-s t-self">本人說</span></td><td>＿＿／待補書面或錄音紀錄</td></tr>
+    <tr><td>起身常失敗、要試好幾次</td><td>現況動畫中的情節</td><td><span class="tag-s t-sim">推測</span></td><td>動畫標為「可能出現」，待 PT 觀察記錄</td></tr>
+    <tr><td>訪談引述、每天十幾次起身、測試秒數</td><td>第一版模擬內容</td><td><span class="tag-s t-sim">推測</span></td><td>不作為證據</td></tr>
+    <tr><td>尺寸、握力、平衡、血壓、用藥等</td><td>見第六節家訪實測表</td><td><span class="tag-s t-tbd">待確認</span></td><td>—</td></tr>
+  </table>
+</section>
+
+<section id="plan">
+  <h2>四、現況與使用後：起身、換手與坐回動畫</h2>
+  <p class="lead">訪視照片顯示：劉奶奶坐的是<b>單人藤椅</b>，兩側有偏低偏圓的藤扶手；左側是長藤椅；<b>正前方是位置固定的玻璃茶几</b>；ㄇ型助行器平常停在她右側（無力側），上面還掛著袋子。下面的動畫分成兩版：先看她<b>現在</b>怎麼從低藤椅站起來、哪裡危險；再看<b>使用穩起身後</b>（增高墊 A、左扶手前端的延伸握把 B、定位且不掛袋的助行器 C）怎麼站、改善了什麼。使用後的順序為待 PT 試驗的候選方案，<b>最需要驗證的是第 3～5 步的換手</b>：同時考驗右手握力、雙腳轉向、身體平衡與茶几前的空間。</p>
+  <figure class="fig" id="sv-fig">
+    <div class="vtabs"><button id="tabB" class="b" type="button">現況：起身</button><button id="tabA" class="a on" type="button">使用後：起身</button><button id="tabS" class="a" type="button">使用後：坐回椅子</button></div>
+    <svg viewBox="0 0 900 400" role="img" aria-label="側面動畫：現況與使用穩起身後兩版，劉奶奶從單人藤椅起身、換手到助行器並走開"><rect width="900" height="400" fill="#FBFAF6"/><rect x="0" y="300" width="900" height="6" fill="#CFC6B6"/><g transform="translate(900,0) scale(-1,1)"><g transform="translate(80,0)"><g id="sv-chair-a"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/></g><g id="sv-chair-b" style="display:none"><g transform="translate(0,300) scale(1,.84) translate(0,-300)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/></g></g><g id="sv-body"><g id="sv-far"><path id="sv-fthigh" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path id="sv-ffoot" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round"/><path id="sv-fupper" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round"/><path id="sv-flower" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round"/></g><g id="sv-walker"><g opacity="1"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><g id="sv-bag" style="display:none"><g><path d="M217 184 L235 184 L243 238 Q226 246 209 238 Z" fill="#CFE3B8" stroke="#9DBB86" stroke-width="2" opacity=".95"/><path d="M219 184 Q226 172 233 184" stroke="#9DBB86" stroke-width="3" fill="none"/></g></g></g><g id="sv-near"><path id="sv-thigh" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round"/><path id="sv-shin" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round"/><path id="sv-foot" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round"/><path id="sv-torso" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round"/><circle id="sv-hair" r="17" fill="#C9C9C4"/><circle id="sv-face" r="14" fill="#E9C4A6"/><path id="sv-band" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle id="sv-eye" r="2" fill="#3A3A3A"/></g></g><g id="sv-grip"><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/></g><g id="sv-arm"><path id="sv-upper" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round"/><path id="sv-lower" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round"/><circle id="sv-hand" r="6" fill="#E9C4A6"/></g><g id="sv-warn" opacity="0"><circle id="sv-warn-c" r="22" fill="none" stroke="#D9572B" stroke-width="4" stroke-dasharray="6 5"/></g></g></g><g id="sv-lab-a"><text x="702" y="272" text-anchor="middle" font-size="14" fill="#6D4A28">A 增高墊</text><text x="761" y="78" text-anchor="start" font-size="15" font-weight="700" fill="#D9572B">B 延伸握把</text><path d="M769 84 L679 156" stroke="#D9572B" stroke-width="1.5"/><text id="sv-wlabel" x="598" y="326" text-anchor="middle" font-size="14" fill="#5B6B70">C 助行器（不掛袋）</text><text x="702" y="326" text-anchor="middle" font-size="13" fill="#5B6B70">止滑腳墊</text></g><g id="sv-lab-b" style="display:none"><text x="702" y="326" text-anchor="middle" font-size="14" fill="#B8461F">低藤椅：座面只到小腿</text><text id="sv-wlabel-b" x="566" y="326" text-anchor="middle" font-size="14" fill="#B8461F">掛著袋子的助行器</text></g><text id="sv-title" x="16" y="30" font-size="18" font-weight="700" fill="#2F7D5B">使用穩起身後</text><text x="16" y="52" font-size="13" fill="#5B6B70">從她的左側看：深色＝左側（健側），淺色＝右側（無力側）。比例示意。</text></svg>
+    <div class="limbs"><div><span>左手（健側）</span><b id="lhS">—</b></div><div><span>右手（無力側）</span><b id="rhS">—</b></div><div><span>雙腳</span><b id="ftS">—</b></div></div>
+    <div class="playbar"><button id="playBtn" type="button">▶ 播放這一版</button><button id="bothBtn" class="ghost" type="button">⇄ 對照播放（現況 → 使用後）</button><label><input type="checkbox" id="stepMode"> 每步停格</label><button id="nextBtn" type="button">下一步 ▶</button><span id="stepText"></span></div>
+    <ol class="steplist" id="stepList"></ol>
+    <figcaption>圖一　側面動畫（從她的左側看）。現況為<b>可能出現</b>的情況，使用後為<b>預期改善、待測試</b>，都不是測試結果。標「停格」的換手步驟會放慢並停住。紅圈為問題點，綠圈為待驗證的設計重點。人像為插畫。</figcaption>
+  </figure>
+  <figure class="fig" id="pv-fig">
+    <svg viewBox="0 0 900 600" role="img" aria-label="客廳俯視配置：劉奶奶坐在單人藤椅，左側是長藤椅與置物盒，正前方是固定的玻璃茶几，助行器停在她右前方的空隙，走開方向朝左側走道"><defs><marker id="pv-ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#D9572B"/></marker><marker id="pv-ag" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2F7D5B"/></marker><pattern id="pv-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#D9572B" stroke-width="2" opacity=".35"/></pattern></defs><rect width="900" height="600" fill="#FBFAF6"/><rect x="0" y="0" width="900" height="30" fill="#CFC6B6"/><text x="16" y="21" font-size="14" fill="#5B4A36">牆面</text><rect x="24" y="36" width="190" height="62" rx="6" fill="#DADFDC" stroke="#B8C2C0"/><text x="119" y="73" text-anchor="middle" font-size="13" fill="#5B6B70">櫃子、除濕機</text><rect x="388" y="38" width="164" height="30" rx="12" fill="#9C6B3E"/><rect x="388" y="58" width="26" height="160" rx="11" fill="#C9A37A" stroke="#9C6B3E" stroke-width="2"/><rect x="526" y="58" width="26" height="160" rx="11" fill="#C9A37A" stroke="#9C6B3E" stroke-width="2"/><rect x="414" y="66" width="112" height="146" fill="#D8B78F"/><rect x="420" y="74" width="100" height="132" rx="8" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><text x="470" y="96" text-anchor="middle" font-size="13" fill="#6D4A28">A 增高墊</text><g fill="#2F2F2F"><circle cx="394" cy="44" r="5"/><circle cx="546" cy="44" r="5"/><circle cx="394" cy="212" r="5"/><circle cx="546" cy="212" r="5"/></g><text x="470" y="56" text-anchor="middle" font-size="12" fill="#FBFAF6">單人藤椅（四腳止滑墊）</text><circle cx="539" cy="226" r="11" fill="#D9572B" stroke="#4A6A78" stroke-width="4"/><text x="560" y="214" font-size="14" fill="#1F2A2E">B 延伸握把</text><text x="560" y="232" font-size="12" fill="#5B6B70">左扶手前端（健側）</text><rect x="745" y="40" width="130" height="420" rx="14" fill="#C9A37A" stroke="#9C6B3E" stroke-width="3"/><text x="810" y="300" text-anchor="middle" font-size="14" fill="#6D4A28">長藤椅</text><rect x="760" y="84" width="100" height="60" rx="6" fill="#4A6A78"/><text x="810" y="119" text-anchor="middle" font-size="13" fill="#FBFAF6">置物盒</text><text x="810" y="166" text-anchor="middle" font-size="11" fill="#5B4A36">常用物品放這裡</text><text x="810" y="182" text-anchor="middle" font-size="11" fill="#5B4A36">不掛在助行器上</text><rect x="420" y="272" width="300" height="130" rx="6" fill="#DDE7EA" stroke="#9FB3B8" stroke-width="3"/><text x="570" y="334" text-anchor="middle" font-size="14" fill="#33424A">玻璃茶几（位置固定）</text><text x="570" y="354" text-anchor="middle" font-size="12" fill="#5B6B70">桌面堆滿物品</text><rect x="416" y="242" width="304" height="28" fill="url(#pv-hatch)"/><text x="600" y="262" text-anchor="middle" font-size="12" fill="#8A5A12">椅前空間待量（D1）</text><path id="pv-walk" d="M290 292 L150 292 L150 548" stroke="#2F7D5B" stroke-width="4" stroke-dasharray="12 8" fill="none" marker-end="url(#pv-ag)"/><text id="pv-walk-t" x="166" y="530" font-size="14" fill="#2F7D5B">走開方向（路徑待確認）</text><circle cx="420" cy="275" r="92" fill="none" stroke="#D9572B" stroke-width="2.5" stroke-dasharray="9 7"/><text x="240" y="412" font-size="13" fill="#D9572B">轉身範圍（尺寸待實測）</text><g id="walker"><path d="M384 246 L304 246 L304 336 L384 336" fill="none" stroke="#7C8A90" stroke-width="9" stroke-linejoin="round"/><g fill="#5C6A70"><circle cx="384" cy="246" r="7"/><circle cx="304" cy="246" r="7"/><circle cx="304" cy="336" r="7"/><circle cx="384" cy="336" r="7"/></g><text x="344" y="360" text-anchor="middle" font-size="14" fill="#1F2A2E">C 助行器</text><text x="344" y="378" text-anchor="middle" font-size="12" fill="#5B6B70">右前方空隙</text></g><path id="pv-route" d="M470 166 L470 222 Q468 270 428 286" stroke="#B7791F" stroke-width="3" stroke-dasharray="9 7" fill="none" marker-end="url(#pv-ar)"/><g><circle cx="704" cy="236" r="10" fill="#FDF3E1" stroke="#B7791F" stroke-width="2"/><text x="704" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A12">D1</text></g><g><circle cx="278" cy="228" r="10" fill="#FDF3E1" stroke="#B7791F" stroke-width="2"/><text x="278" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A12">D2</text></g><g><circle cx="122" cy="420" r="10" fill="#FDF3E1" stroke="#B7791F" stroke-width="2"/><text x="122" y="424" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A12">D3</text></g><g><circle cx="500" cy="356" r="10" fill="#FDF3E1" stroke="#B7791F" stroke-width="2"/><text x="500" y="360" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A12">D4</text></g><g id="pv-p1" transform="translate(470,142) rotate(0)" opacity="1"><ellipse rx="27" ry="13" fill="#6F9C8E" stroke="#FBFAF6" stroke-width="2"/><ellipse cx="-17" rx="9" ry="10" fill="#B4CEC6"/><circle cy="3" r="13" fill="#C9C9C4" stroke="#FBFAF6" stroke-width="2"/><path d="M-4 14 L0 20 L4 14 Z" fill="#E9C4A6"/></g><g id="pv-p2" transform="translate(470,238) rotate(0)" opacity="0.45"><ellipse rx="27" ry="13" fill="#6F9C8E" stroke="#FBFAF6" stroke-width="2"/><ellipse cx="-17" rx="9" ry="10" fill="#B4CEC6"/><circle cy="3" r="13" fill="#C9C9C4" stroke="#FBFAF6" stroke-width="2"/><path d="M-4 14 L0 20 L4 14 Z" fill="#E9C4A6"/></g><g id="pv-p2b" transform="translate(462,246) rotate(45)" opacity="0"><ellipse rx="27" ry="13" fill="#6F9C8E" stroke="#FBFAF6" stroke-width="2"/><ellipse cx="-17" rx="9" ry="10" fill="#B4CEC6"/><circle cy="3" r="13" fill="#C9C9C4" stroke="#FBFAF6" stroke-width="2"/><path d="M-4 14 L0 20 L4 14 Z" fill="#E9C4A6"/></g><g id="pv-p3" transform="translate(404,291) rotate(90)" opacity="0.45"><ellipse rx="27" ry="13" fill="#6F9C8E" stroke="#FBFAF6" stroke-width="2"/><ellipse cx="-17" rx="9" ry="10" fill="#B4CEC6"/><circle cy="3" r="13" fill="#C9C9C4" stroke="#FBFAF6" stroke-width="2"/><path d="M-4 14 L0 20 L4 14 Z" fill="#E9C4A6"/></g><g id="pv-b1"><rect x="450" y="176" width="40" height="22" rx="11" fill="#4A6A78"/><text x="470" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#FBFAF6">1–2</text></g><g id="pv-b2"><rect x="490" y="198" width="40" height="22" rx="11" fill="#4A6A78"/><text x="510" y="217" text-anchor="middle" font-size="14" font-weight="700" fill="#FBFAF6">3–4</text></g><g id="pv-b3"><rect x="355" y="212" width="23" height="22" rx="11" fill="#4A6A78"/><text x="366" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#FBFAF6">5</text></g><g id="pv-b4"><rect x="99" y="286" width="23" height="22" rx="11" fill="#4A6A78"/><text x="110" y="305" text-anchor="middle" font-size="14" font-weight="700" fill="#FBFAF6">6</text></g><text x="236" y="176" font-size="13" font-weight="700" fill="#8A5A12">待確認路徑</text><text x="236" y="194" font-size="11" fill="#8A5A12">量完才知道轉不轉得過去</text><g transform="translate(24,108)"><rect width="190" height="112" rx="8" fill="#FDF3E1" stroke="#E7C98F"/><text x="12" y="22" font-size="13" font-weight="700" fill="#8A5A12">待量尺寸</text><text x="12" y="44" font-size="11" fill="#5B4A36">D1 椅前緣到茶几</text><text x="12" y="62" font-size="11" fill="#5B4A36">D2 右前方空隙寬深</text><text x="12" y="80" font-size="11" fill="#5B4A36">D3 走道寬</text><text x="12" y="98" font-size="11" fill="#5B4A36">D4 轉身所需範圍</text></g><g transform="translate(452,440)"><rect width="250" height="104" rx="10" fill="#FFFFFF" stroke="#D9E1E2"/><text x="14" y="26" font-size="14" fill="#1F2A2E">怎麼看這張圖</text><text x="14" y="50" font-size="12" fill="#5B6B70">她坐著面朝下方，左手在圖右側。</text><text x="14" y="70" font-size="12" fill="#5B6B70">淺色肩膀＝右側（無力側）。</text><text x="14" y="90" font-size="12" fill="#5B6B70">空間不足＝停止條件，需改配置。</text></g></svg>
+    <figcaption>圖二　俯視位置圖（與圖一同步）。編號對應「使用後：起身」：1–2 坐與前傾、3 站穩握 B、4 右手握助行器並轉向、5 左手離開 B、6 走開。虛線為<b>待確認路徑</b>：D1–D4 量完前，不知道她能否在茶几前轉身；若轉不過去，就要改配置並重畫，不能沿用此動線。</figcaption>
+  </figure>
+  <h3>照片看到、但圖上無法解決的事</h3>
+  <ul>
+    <li><b>茶几固定不動</b>：站起與轉身空間被壓縮，是這個配置最大的限制，轉身範圍要實測。</li>
+    <li><b>助行器在無力側</b>：右手要先去握助行器，PT 必須確認右手握力是否足夠；若不足，考慮改用其他步行輔具或調整停放側。</li>
+    <li><b>助行器掛袋</b>：袋子讓助行器重心偏一邊、容易勾到，改在左側長藤椅放置物盒。</li>
+    <li><b>磨石子地與地面雜物</b>：藤椅加止滑腳墊，轉身路線上的袋子要清開。</li>
+  </ul>
+  <h3>OT 與 PT 要量的尺寸</h3>
+  <table>
+    <tr><th>尺寸</th><th>用途</th></tr>
+    <tr><td>坐下後座面受壓高度、腳掌是否平放</td><td>決定增高墊厚度</td></tr>
+    <tr><td>藤扶手高度、粗細、前端結構是否牢固</td><td>決定延伸握把 B 的高度與能否夾在扶手上</td></tr>
+    <tr><td>椅子前緣到茶几的距離</td><td>確認站起與轉身空間</td></tr>
+    <tr><td>右前方空隙的寬度與深度、助行器寬深</td><td>確認助行器能否開口朝她停放</td></tr>
+    <tr><td>轉身範圍、往走道的寬度</td><td>畫出實際迴轉與走開路線</td></tr>
+  </table>
+</section>
+
+<section id="handover">
+  <h2>五、四個動作分解與觀察重點</h2>
+  <p class="lead">以下為<b>待 PT 以現有助行器、不裝卡榫試驗的候選順序</b>。藤扶手偏低，完全站直後手已經撐不到，所以在左扶手前端加一支較高的延伸握把 B，讓左手站直後仍有地方扶。</p>
+  <figure class="fig">
+    <svg viewBox="0 0 1160 380" role="img" aria-label="側面四格（現況）：① 低藤椅：膝蓋高於髖部、② 撐低圓扶手，起身失敗、③ 站直後沒有支撐點、④ 用右手去拉助行器"><rect width="1160" height="380" fill="#FBFAF6"/><g transform="translate(0,0)"><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><g transform="translate(0,300) scale(1,.84) translate(0,-300)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/></g><g opacity="0.45"><path d="M236 300 L239 180 M274 300 L270 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M232 180 L276 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="230" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/><g><path d="M248 184 L266 184 L274 238 Q257 246 240 238 Z" fill="#CFE3B8" stroke="#9DBB86" stroke-width="2" opacity=".95"/><path d="M250 184 Q257 172 264 184" stroke="#9DBB86" stroke-width="3" fill="none"/></g></g><path d="M106 238 L170 220 L182 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 292 L198 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 160 L114 198" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 198 L144 212" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 238 L166 222" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 222 L176 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 292 L193 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 238 L96 160" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="125" r="17" fill="#C9C9C4"/><circle cx="101" cy="130" r="14" fill="#E9C4A6"/><path d="M87 122 Q97 108 112 120" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="109" cy="128" r="2" fill="#3A3A3A"/><path d="M96 160 L108 200" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 200 L138 214" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="138" cy="214" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">① 低藤椅：膝蓋高於髖部</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#B8461F">可能：起身要用更多力</text></g><g transform="translate(290,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><g transform="translate(0,300) scale(1,.84) translate(0,-300)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/></g><g opacity="0.45"><path d="M236 300 L239 180 M274 300 L270 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M232 180 L276 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="230" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/><g><path d="M248 184 L266 184 L274 238 Q257 246 240 238 Z" fill="#CFE3B8" stroke="#9DBB86" stroke-width="2" opacity=".95"/><path d="M250 184 Q257 172 264 184" stroke="#9DBB86" stroke-width="3" fill="none"/></g></g><path d="M124 222 L172 224 L166 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 292 L182 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 150 L162 186" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 186 L146 214" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 222 L168 226" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 226 L160 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 292 L177 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 222 L156 150" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="169" cy="121" r="17" fill="#C9C9C4"/><circle cx="174" cy="126" r="14" fill="#E9C4A6"/><path d="M160 118 Q170 104 185 116" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="182" cy="124" r="2" fill="#3A3A3A"/><path d="M156 150 L158 188" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 188 L140 216" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="216" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">② 撐低圓扶手，起身失敗</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#B8461F">可能：常要試好幾次、跌坐回去</text></g><g transform="translate(580,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><g transform="translate(0,300) scale(1,.84) translate(0,-300)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/></g><g opacity="0.45"><path d="M236 300 L239 180 M274 300 L270 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M232 180 L276 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="230" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/><g><path d="M248 184 L266 184 L274 238 Q257 246 240 238 Z" fill="#CFE3B8" stroke="#9DBB86" stroke-width="2" opacity=".95"/><path d="M250 184 Q257 172 264 184" stroke="#9DBB86" stroke-width="3" fill="none"/></g></g><path d="M158 170 L168 230 L164 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 292 L180 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 94 L186 124" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 124 L208 144" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 170 L164 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 230 L158 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 292 L175 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 170 L162 94" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="163" cy="59" r="17" fill="#C9C9C4"/><circle cx="168" cy="64" r="14" fill="#E9C4A6"/><path d="M154 56 Q164 42 179 54" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="176" cy="62" r="2" fill="#3A3A3A"/><path d="M162 94 L182 126" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 126 L202 148" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="202" cy="148" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">③ 站直後沒有支撐點</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#B8461F">可能：手提早離開扶手，身體搖晃</text></g><g transform="translate(870,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><g transform="translate(0,300) scale(1,.84) translate(0,-300)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/></g><g opacity="1" transform="rotate(-7 236 300)"><path d="M236 300 L239 180 M274 300 L270 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M232 180 L276 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="230" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/><g><path d="M248 184 L266 184 L274 238 Q257 246 240 238 Z" fill="#CFE3B8" stroke="#9DBB86" stroke-width="2" opacity=".95"/><path d="M250 184 Q257 172 264 184" stroke="#9DBB86" stroke-width="3" fill="none"/></g></g><path d="M164 172 L174 230 L166 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 292 L182 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 104 L212 140" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M212 140 L236 178" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 172 L170 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 230 L160 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 292 L177 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 172 L184 104" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="193" cy="71" r="17" fill="#C9C9C4"/><circle cx="198" cy="76" r="14" fill="#E9C4A6"/><path d="M184 68 Q194 54 209 66" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="206" cy="74" r="2" fill="#3A3A3A"/><path d="M184 104 L206 142" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 142 L230 176" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="230" cy="176" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">④ 用右手去拉助行器</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#B8461F">可能：無力側出力，掛袋讓它晃動</text><text x="34" y="152" text-anchor="middle" font-size="12" fill="#B8461F">掛袋</text></g><text x="16" y="28" font-size="13" fill="#5B6B70">現況｜從她的左側看：深色＝左側（健側）；淺色＝右側（無力側）。比例示意。</text></svg>
+    <figcaption>圖三　現況四格分解（可列印），為可能出現的情況：低藤椅、扶手太低、助行器掛袋並停在無力側。</figcaption>
+  </figure>
+  <figure class="fig">
+    <svg viewBox="0 0 1160 380" role="img" aria-label="側面四格（使用穩起身後）：① 坐：增高墊＋雙腳後收、② 前傾：雙手撐藤扶手、③ 站直：左手握延伸握把 B、④ 換手到助行器、走開"><rect width="1160" height="380" fill="#FBFAF6"/><g transform="translate(0,0)"><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="0.35"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M106 220 L172 222 L166 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 292 L182 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 142 L116 182" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 182 L146 198" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 220 L168 224" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 224 L160 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 292 L177 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 220 L98 142" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="107" r="17" fill="#C9C9C4"/><circle cx="104" cy="112" r="14" fill="#E9C4A6"/><path d="M90 104 Q100 90 115 102" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="112" cy="110" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M98 142 L108 184" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 184 L140 202" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="202" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">① 坐：增高墊＋雙腳後收</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#2F7D5B">預期／待測：膝蓋不再高於髖部</text><text x="178" y="262" text-anchor="middle" font-size="13" fill="#6D4A28">A 增高墊</text></g><g transform="translate(290,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="0.35"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M108 220 L170 224 L156 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 292 L172 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 160 L172 186" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 186 L156 202" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 220 L166 226" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 226 L150 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 292 L167 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 220 L156 160" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="173" cy="133" r="17" fill="#C9C9C4"/><circle cx="178" cy="138" r="14" fill="#E9C4A6"/><path d="M164 130 Q174 116 189 128" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="186" cy="136" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M156 160 L168 188" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 188 L150 204" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="204" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">② 前傾：雙手撐藤扶手</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#2F7D5B">預期／待測：椅腳止滑，藤椅不滑動</text></g><g transform="translate(580,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="0.35"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M154 170 L162 230 L158 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 292 L174 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 94 L164 136" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 136 L172 176" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 170 L158 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 230 L152 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 292 L169 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 170 L156 94" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="157" cy="59" r="17" fill="#C9C9C4"/><circle cx="162" cy="64" r="14" fill="#E9C4A6"/><path d="M148 56 Q158 42 173 54" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="170" cy="62" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M156 94 L146 132" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 132 L151 166" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="151" cy="166" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">③ 站直：左手握延伸握把 B</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#2F7D5B">預期／待測：站直仍有支撐點</text><text x="70" y="128" text-anchor="middle" font-size="13" fill="#D9572B">B 延伸握把</text><path d="M92 134 L136 156" stroke="#D9572B" stroke-width="1.5"/></g><g transform="translate(870,0)"><line x1="0" y1="20" x2="0" y2="330" stroke="#E2E6E3"/><rect x="10" y="300" width="270" height="4" fill="#CFC6B6"/><g transform="translate(290,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="1"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M176 170 L186 230 L186 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 292 L202 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 96 L210 132" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 132 L212 176" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L182 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 230 L178 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 292 L195 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L184 96" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="187" cy="61" r="17" fill="#C9C9C4"/><circle cx="192" cy="66" r="14" fill="#E9C4A6"/><path d="M178 58 Q188 44 203 56" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="200" cy="64" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M184 96 L200 134" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 134 L208 176" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="208" cy="176" r="6" fill="#E9C4A6"/></g><text x="145.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">④ 換手到助行器、走開</text><text x="145.0" y="356" text-anchor="middle" font-size="13" fill="#2F7D5B">預期／待測：右手先握，左手最後離開 B</text></g><text x="16" y="28" font-size="13" fill="#5B6B70">使用穩起身後｜從她的左側看：深色＝左側（健側）；淺色＝右側（無力側）。比例示意。</text></svg>
+    <figcaption>圖四　使用穩起身後四格分解（可列印），為預期動作、待測試。坐回椅子的流程見圖一「使用後：坐回椅子」。</figcaption>
+  </figure>
+  <div class="grid">
+    <div class="card"><h4>1　坐</h4><p>坐在加了增高墊的藤椅上，雙腳後收到膝蓋下方。</p><p style="color:#5b6b70;font-size:14px">觀察：腳掌是否平放；坐下時座墊是否位移、是否「跌坐」。</p></div>
+    <div class="card"><h4>2　前傾站起</h4><p>身體前傾，雙手撐藤扶手站起；過程中不拉助行器。</p><p style="color:#5b6b70;font-size:14px">觀察：右腳是否敢承重；藤椅會不會滑動；需嘗試幾次。</p></div>
+    <div class="card"><h4>3　換握 B（最關鍵）</h4><p>站直後右手放開，左手換握較高的延伸握把 B，停留數秒。</p><p style="color:#5b6b70;font-size:14px">觀察：此時是否站得穩、有沒有頭暈。</p></div>
+    <div class="card"><h4>4　轉身換手、走開</h4><p>向右轉身，右手先握助行器近側把手；確認站穩，左手最後離開 B，推助行器往走道走。</p><p style="color:#5b6b70;font-size:14px">觀察：右手握力；轉身時腳步；是否碰到茶几角或地上袋子。</p></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 1140 440" role="img" aria-label="換手三格：站穩握延伸握把、右手握助行器並轉向、左手最後離開握把，每格標出雙手雙腳位置"><rect width="1140" height="440" fill="#FBFAF6"/><g transform="translate(0,0)"><rect x="10" y="300" width="360" height="4" fill="#CFC6B6"/><g transform="translate(420,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="1"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M154 170 L162 230 L158 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 292 L174 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 94 L164 136" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 136 L172 176" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 170 L158 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 230 L152 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 292 L169 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 170 L156 94" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="157" cy="59" r="17" fill="#C9C9C4"/><circle cx="162" cy="64" r="14" fill="#E9C4A6"/><path d="M148 56 Q158 42 173 54" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="170" cy="62" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M156 94 L146 132" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 132 L151 166" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="151" cy="166" r="6" fill="#E9C4A6"/></g><text x="190.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">③ 站穩並握 B</text><text x="190.0" y="360" text-anchor="middle" font-size="13" fill="#33424A">左手：握延伸握把 B</text><text x="190.0" y="382" text-anchor="middle" font-size="13" fill="#33424A">右手：空著，貼在身側</text><text x="190.0" y="404" text-anchor="middle" font-size="13" fill="#33424A">雙腳：朝前，與肩同寬</text></g><g transform="translate(380,0)"><line x1="0" y1="20" x2="0" y2="420" stroke="#E2E6E3"/><rect x="10" y="300" width="360" height="4" fill="#CFC6B6"/><g transform="translate(420,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="1"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M157 170 L168 230 L170 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 292 L186 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M161 95 L188 130" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 130 L205 178" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M157 170 L163 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M163 230 L160 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 292 L177 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M157 170 L161 95" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="163" cy="60" r="17" fill="#C9C9C4"/><circle cx="168" cy="65" r="14" fill="#E9C4A6"/><path d="M154 57 Q164 43 179 55" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="176" cy="63" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M161 95 L148 132" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 132 L151 166" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="151" cy="166" r="6" fill="#E9C4A6"/></g><text x="190.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">④ 右手握住助行器、腳步轉向</text><text x="190.0" y="360" text-anchor="middle" font-size="13" fill="#33424A">左手：仍握 B</text><text x="190.0" y="382" text-anchor="middle" font-size="13" fill="#33424A">右手：握助行器把手</text><text x="190.0" y="404" text-anchor="middle" font-size="13" fill="#33424A">雙腳：小步轉向右前方</text></g><g transform="translate(760,0)"><line x1="0" y1="20" x2="0" y2="420" stroke="#E2E6E3"/><rect x="10" y="300" width="360" height="4" fill="#CFC6B6"/><g transform="translate(420,0) scale(-1,1)"><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><g opacity="1"><path d="M205 300 L208 180 M243 300 L239 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><path d="M201 180 L245 180" stroke="#7C8A90" stroke-width="6" stroke-linecap="round"/><rect x="199" y="174" width="18" height="12" rx="5" fill="#3A3A3A"/></g><path d="M176 170 L186 230 L186 292" stroke="#9DB2BB" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 292 L202 293" stroke="#B5A493" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 96 L210 132" stroke="#B4CEC6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 132 L212 176" stroke="#F3DDCB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L182 230" stroke="#3F5F6E" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 230 L178 292" stroke="#3F5F6E" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 292 L195 293" stroke="#5B4A36" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170 L184 96" stroke="#6F9C8E" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="187" cy="61" r="17" fill="#C9C9C4"/><circle cx="192" cy="66" r="14" fill="#E9C4A6"/><path d="M178 58 Q188 44 203 56" stroke="#C9C9C4" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="200" cy="64" r="2" fill="#3A3A3A"/><rect x="145" y="196" width="12" height="14" rx="2" fill="#4A6A78"/><rect x="147" y="158" width="8" height="44" rx="3" fill="#4A6A78"/><rect x="143" y="156" width="16" height="28" rx="7" fill="#D9572B" stroke="#FBFAF6" stroke-width="2"/><path d="M184 96 L200 134" stroke="#6F9C8E" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 134 L208 176" stroke="#E9C4A6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="208" cy="176" r="6" fill="#E9C4A6"/></g><text x="190.0" y="334" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2A2E">⑤ 左手最後離開 B</text><text x="190.0" y="360" text-anchor="middle" font-size="13" fill="#33424A">左手：離開 B，握助行器</text><text x="190.0" y="382" text-anchor="middle" font-size="13" fill="#33424A">右手：握助行器</text><text x="190.0" y="404" text-anchor="middle" font-size="13" fill="#33424A">雙腳：站進助行器框內</text></g><text x="16" y="28" font-size="13" fill="#8A5A12">預期動作，待 PT／OT 逐格核對｜深色＝左側（健側），淺色＝右側（無力側）</text></svg>
+    <figcaption>圖四細部　換手三格停格：每格標出左手、右手與雙腳的位置。這是整個設計最需要驗證的一段。</figcaption>
+  </figure>
+  <div class="callout warn"><b>換手三格要由 PT／OT 用已確認安全的設備逐格核對：</b>右手能否握牢、腳怎麼移動、身體是否扭轉、助行器開口方向、轉身時與茶几的實際距離。中風後起身的穩定與承重可能受影響，不能只靠動畫推定。若右手握不住或空間不足，就停止並重新討論座椅、家具或步行輔具。</div>
+  <h3>坐回椅子另有三個風險</h3>
+  <ul><li><b>轉身對位</b>：推助行器回到椅前時要小步轉身，空間與茶几距離同樣待量。</li><li><b>找到椅面</b>：退到小腿碰到椅緣才停，避免坐空或坐偏。</li><li><b>控制下降</b>：前傾、雙手扶穩後慢慢坐下，避免「跌坐」；坐回時觀察增高墊是否位移。</li></ul>
+</section>
+
+<section id="visit">
+  <h2>六、家訪實測表與失效風險、停止條件</h2>
+  <p class="lead">第四版的核心交付。量測與評估由 PT／OT 等專業人員執行；血壓、用藥相關項目由醫事人員判讀。結果欄於家訪後填入，<b>實測前不宣稱任何改善</b>。</p>
+  <h3>家訪實測表</h3>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:30%">項目</th><th>量法／觀察方式</th><th style="width:14%">結果</th><th style="width:15%">日期／量測者</th></tr>
+    <tr><td>1</td><td>藤椅座高（未受壓／受壓）、座深</td><td>捲尺；她坐下前後各量一次</td><td>＿／＿ cm</td><td></td></tr>
+    <tr><td>2</td><td>膝高（小腿長）、雙腳能否平放</td><td>捲尺；坐姿觀察</td><td>＿ cm</td><td></td></tr>
+    <tr><td>3</td><td>藤扶手高度、粗細、前端與接點狀況</td><td>捲尺；目視藤條裂痕、接點鬆動</td><td></td><td></td></tr>
+    <tr><td>4</td><td>D1 椅前緣到茶几距離</td><td>捲尺</td><td>＿ cm</td><td></td></tr>
+    <tr><td>5</td><td>D2 右前方空隙寬深；助行器寬深</td><td>捲尺</td><td>＿／＿ cm</td><td></td></tr>
+    <tr><td>6</td><td>D3 走道寬；D4 轉身所需範圍</td><td>捲尺；PT 觀察她實際轉身（現有輔具、旁人保護）</td><td>＿／＿ cm</td><td></td></tr>
+    <tr><td>7</td><td>現況起身：次數、失敗、是否需扶</td><td>PT 觀察記錄，必要時錄影（需同意）</td><td></td><td></td></tr>
+    <tr><td>8</td><td>右手握力、右側承重、站立平衡</td><td>PT 評估</td><td></td><td></td></tr>
+    <tr><td>9</td><td>頭暈、姿勢性血壓</td><td>躺、坐、站血壓（醫事人員）</td><td></td><td></td></tr>
+    <tr><td>10</td><td>足部疼痛、鞋具</td><td>觀察、詢問；矯正指套使用情形</td><td></td><td></td></tr>
+    <tr><td>11</td><td>用藥</td><td>藥袋或醫囑（醫事人員判讀）</td><td></td><td></td></tr>
+    <tr><td>12</td><td>家中障礙物</td><td>拍照：地面袋子、電線、地墊</td><td></td><td></td></tr>
+    <tr><td>13</td><td>床：下床側、靠牆側、床墊受壓下陷</td><td>觀察、捲尺（床邊版另案）</td><td></td><td></td></tr>
+  </table>
+  <h3>失效風險與停止條件表</h3>
+  <table>
+    <tr><th style="width:20%">可能失效</th><th style="width:17%">後果</th><th>如何偵測</th><th style="width:24%">停止條件</th></tr>
+    <tr><td>藤條裂、接點鬆</td><td>握把 B 失去支撐</td><td>承重測試；每次使用前目視</td><td>任何裂紋或鬆動</td></tr>
+    <tr><td>整椅前翻或滑動</td><td>跌倒</td><td>空椅與模擬坐人的下壓、側拉、偏載測試</td><td>出現傾斜或位移</td></tr>
+    <tr><td>B 夾具鬆脫、轉動</td><td>手突然失去支撐</td><td>反覆使用測試；夾具位置做標記</td><td>標記位移</td></tr>
+    <tr><td>增高墊過高、過軟或前滑</td><td>坐不穩、腳掌懸空</td><td>受壓座高、雙腳著地、坐回位移</td><td>腳掌不能平放或墊子位移</td></tr>
+    <tr><td>右手握不住助行器</td><td>換手時失衡</td><td>PT 握力與動作觀察</td><td>握不住或需他人扶</td></tr>
+    <tr><td>茶几前空間不足</td><td>轉身撞茶几、絆倒</td><td>D1–D4 實測；PT 觀察轉身</td><td><b>空間不足即停止</b>，改配置後重畫</td></tr>
+    <tr><td>助行器被帶動</td><td>失衡</td><td>PT 觀察換手瞬間</td><td>助行器移動</td></tr>
+    <tr><td>頭暈、姿勢性低血壓</td><td>站起後跌倒</td><td>姿勢性血壓量測、詢問</td><td>出現頭暈或血壓明顯下降</td></tr>
+    <tr><td>坐回時未對準椅面</td><td>坐空、跌坐</td><td>PT 觀察坐回流程</td><td>需他人協助對位</td></tr>
+    <tr><td>床欄與床墊縫隙（床邊版）</td><td>卡夾</td><td>獨立測試</td><td>不沿用藤椅版的通過結果</td></tr>
+  </table>
+</section>
+<section id="mech">
+  <h2>七、高位握把、藤椅止滑與座墊固定</h2>
+  <p class="lead">放棄第二版的獨立寬底座。訪視照片顯示她坐的是<b>有扶手、但偏低偏圓的輕藤椅</b>，因此重點改為兩件事：給她一個站直後仍握得到的高位握把，以及讓藤椅本身不滑、不翻。</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 380" role="img" aria-label="高位握把兩案立面比較：方案甲在藤扶手前端夾上延伸握把，椅腳加止滑墊與前腳鋼板；方案乙在左扶手前方立頂天立地張力桿"><rect width="900" height="380" fill="#FBFAF6"/><line x1="450" y1="16" x2="450" y2="364" stroke="#D9E1E2" stroke-width="2"/><text x="20" y="32" font-size="16" font-weight="700" fill="#1F2A2E">方案甲：夾在藤扶手前端的延伸握把</text><text x="470" y="32" font-size="16" font-weight="700" fill="#1F2A2E">方案乙：頂天立地張力桿</text><g transform="translate(70,0)"><rect x="-40" y="300" width="340" height="6" fill="#CFC6B6"/><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><path d="M60 302 L70 298 L172 298 L182 302 Z" fill="#4A6A78"/><rect x="145" y="196" width="12" height="12" rx="2" fill="#4A6A78"/><rect x="147" y="160" width="8" height="42" rx="3" fill="#4A6A78"/><rect x="144" y="160" width="14" height="24" rx="6" fill="#D9572B"/></g><text x="240" y="170" font-size="14" fill="#D9572B">B 延伸握把</text><text x="240" y="188" font-size="12" fill="#5B6B70">夾具高度可調</text><text x="250" y="292" font-size="12" fill="#5B6B70">前腳壓薄鋼板＋止滑腳墊</text><text x="30" y="370" font-size="12" fill="#5B6B70">承力靠藤椅：須先確認藤條與接點能承受下壓</text><rect x="470" y="46" width="410" height="10" fill="#CFC6B6"/><text x="480" y="76" font-size="12" fill="#5B4A36">天花板（須為實心結構）</text><g transform="translate(560,0)"><rect x="-80" y="300" width="260" height="6" fill="#CFC6B6"/><path d="M82 300 L86 200" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M150 300 L150 214" stroke="#9C6B3E" stroke-width="7" stroke-linecap="round"/><path d="M86 236 Q66 170 76 104" stroke="#9C6B3E" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M92 226 Q80 172 88 122" stroke="#C46A5A" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><rect x="74" y="236" width="86" height="12" rx="5" fill="#C9A37A"/><rect x="78" y="224" width="80" height="14" rx="6" fill="#E8D3B4" stroke="#B98552" stroke-width="2"/><path d="M80 200 Q122 194 150 204 Q160 210 150 222" stroke="#9C6B3E" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="75" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/><rect x="143" y="296" width="15" height="6" rx="2" fill="#2F2F2F"/></g><rect x="736" y="56" width="14" height="246" fill="#4A6A78"/><rect x="729" y="290" width="28" height="12" rx="4" fill="#4A6A78"/><rect x="722" y="196" width="40" height="14" rx="7" fill="#D9572B"/><text x="770" y="208" font-size="14" fill="#D9572B">橫握把</text><text x="770" y="250" font-size="12" fill="#5B6B70">立在左扶手前方</text><text x="480" y="370" font-size="12" fill="#5B6B70">不靠藤椅承力；須確認左扶手與長藤椅間有空隙</text></svg>
+    <figcaption>圖五　高位握把兩案立面示意。方案甲需先確認藤條與接點能承受下壓；方案乙需確認天花板是實心結構，且左扶手與長藤椅之間有空位。</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:18%">比較</th><th>方案甲：夾式延伸握把</th><th>方案乙：頂天立地張力桿</th><th>第二版：獨立寬底座（淘汰）</th></tr>
+    <tr><td>位置</td><td>左藤扶手前端，高度可調</td><td>左扶手前方，地面到天花板</td><td>—</td></tr>
+    <tr><td>承力來源</td><td>藤椅本身（須先通過門檻 0）＋止滑腳墊</td><td>上下撐緊，不靠藤椅</td><td>底座寬度與重量</td></tr>
+    <tr><td>安裝條件</td><td>藤扶手結構牢固、可夾持</td><td>天花板實心；左側有空位</td><td>—</td></tr>
+    <tr><td>主要風險</td><td>藤條被夾壞；下壓時藤椅前翻或滑動</td><td>張力鬆弛；天花板損傷</td><td>絆倒、卡助行器</td></tr>
+  </table>
+  <h3>決策門檻 0：原藤椅能否作承重結構</h3>
+  <p>夾式握把 B 會把力量傳回輕藤椅。工程推論上，人已離開座面、失衡時拉住 B，可能比坐在椅上施力更不利。因此在任何人體試用前，先測：</p>
+  <table>
+    <tr><th style="width:24%">測試</th><th>內容</th></tr>
+    <tr><td>空椅與模擬坐人</td><td>座面無負重與有負重兩種條件</td></tr>
+    <tr><td>下壓與側拉</td><td>從 B 的握點向下、向前、向側施力</td></tr>
+    <tr><td>反覆使用</td><td>多次加載後檢查藤條、接點與夾具</td></tr>
+    <tr><td>整椅翻覆</td><td>人已離座、只拉 B 時，整張椅子是否前翻</td></tr>
+  </table>
+  <p>測試條件與合格值由工程人員依產品用途訂定，可用 ISO 21856（輔具一般要求與測試方法）的架構與 ISO 14971 的風險管理方法規劃；<b>不寫成已符合標準</b>。若不通過，改比較穩固的扶手椅或經專業評估的獨立扶持點（例如方案乙），不靠加厚鋼板直接宣稱安全。</p>
+  <h3>為什麼寬底座行不通（估算示意）</h3>
+  <p>若握點高約 0.7 公尺，失衡時水平推拉約 30 公斤力，翻覆力矩約為 0.7 × 30 ≈ 21 公斤力‧公尺。純靠底座抵抗，底座就得很寬或很重。此為量級估算，實際負載條件由機構工程師訂定。</p>
+  <h3>藤椅與增高座墊 A 的固定</h3>
+  <ul>
+    <li>藤椅四腳加止滑腳墊；地面沾濕列為測試情境與通過條件，測試前不宣稱「不滑」。</li>
+    <li>藤椅原有的條紋坐墊偏軟，增高墊下加一塊剛性底板，分散下陷、避免骨盆歪斜。</li>
+    <li>以固定帶綁在藤椅框架上，防止起身時前滑。</li>
+    <li>先測<b>平面</b>座墊；「前緣微下傾」留作後續比較。同時量未受壓與受壓座高、座深、雙腳著地、坐回時墊子位移。</li><li>研究支持「座面低於膝高時，中風者起身較慢」，但該研究的受試者能不扶手自行站起，不能把其中的高度直接當作劉奶奶的處方。</li>
+  </ul>
+</section>
+
+<section id="sensor">
+  <h2>八、感測器配置與事件判斷表</h2>
+  <p class="lead">提醒模組仍為可選，且先以「只記錄」模式運作。第三版明確定義每個訊號來源，以及它不能偵測什麼。</p>
+  <table>
+    <tr><th style="width:18%">事件</th><th>訊號來源</th><th>判斷規則（初始設定，待調整）</th><th>可能誤判</th><th>不能偵測</th></tr>
+    <tr><td>起身嘗試失敗</td><td>藤椅坐墊壓力墊</td><td>短時間內坐墊壓力反覆劇烈變化，最後仍坐回</td><td>坐著調整姿勢</td><td>站起後的任何狀況</td></tr>
+    <tr><td>久坐未動</td><td>藤椅坐墊壓力墊</td><td>持續坐著且壓力分布長時間無變化</td><td>睡著看電視</td><td>離開藤椅後的狀況</td></tr>
+    <tr><td>久未回床</td><td>床邊壓力墊</td><td>夜間離床超過設定時間未回</td><td>如廁較久、到客廳坐</td><td>她在何處、是否跌倒</td></tr>
+    <tr><td>報平安</td><td>發光大按鍵</td><td>提醒亮燈後按下即取消</td><td>—</td><td>無法按鍵的原因</td></tr>
+    <tr><td>裝置離線</td><td>外部伺服器接收定期心跳</td><td>逾時未收到心跳才通知黃先生</td><td>家中網路短暫中斷</td><td>—</td></tr>
+    <tr><td>離座後低位靜止（候選）</td><td>60GHz 毫米波雷達</td><td>僅在居家實測驗證後才納入</td><td>待測</td><td>待測</td></tr>
+  </table>
+  <div class="callout warn">坐墊壓力變化<b>不能證明跌倒</b>；即使辨識到異常，夜間接手人也尚未確認。模組 E 維持「只記錄」，並分開記錄三件事：日常誤報次數、安全控制下模擬事件的辨識結果、無法判讀的事件，不合併成單一準確率。</div>
+  <p style="color:#5b6b70">市場參考：2026-12-08 長照輔具平台新增上架的品項中已有「iSeat 智慧坐壓感測墊」。模組 E 若要發展，應先比較既有產品，而不是重做一套坐墊感測。</p>
+</section>
+
+<section id="people">
+  <h2>九、真人接手：待確認的流程草案</h2>
+  <p class="lead">以下尚未與相關人員確認，<b>未確認前不稱為已建立的安全網</b>。</p>
+  <table>
+    <tr><th style="width:18%">角色</th><th>預定的角色</th><th>要確認的事</th><th>狀態</th></tr>
+    <tr><td>黃先生</td><td>收即時提醒與離線通知</td><td>是否願意、能否夜間接電話；多久內回撥；是否有鑰匙</td><td><span class="tag-s t-tbd">待確認</span></td></tr>
+    <tr><td>備援聯絡人</td><td>黃先生聯絡不上時接手</td><td>人選、多久能回應與到場、聯絡不上時再找誰、誰能入屋（鑰匙）</td><td><span class="tag-s t-tbd">待確認</span></td></tr>
+    <tr><td>所在地緊急救援服務</td><td>全屋緊急事件（隨身按鈕、24 小時中心）</td><td>申請資格；是否接受第三方設備的警示，或只接受長者按隨身鈕</td><td><span class="tag-s t-tbd">待確認</span></td></tr>
+    <tr><td>居服員馬阿姨</td><td>只收每週紀錄</td><td>週報是否真的有照顧用途、由誰閱讀</td><td><span class="tag-s t-tbd">待確認</span></td></tr>
+    <tr><td>劉奶奶本人</td><td>決定要不要裝、分享哪些資料</td><td>是否願意按確認鍵；是否接受夜間亮燈</td><td><span class="tag-s t-tbd">待確認</span></td></tr>
+  </table>
+</section>
+
+<section id="gates">
+  <h2>十、驗證門檻：通過才進下一階段</h2>
+  <p class="lead">「本版承諾」改為「本版開發與驗證目標」。每一階段都有進入條件、觀察內容與停止條件。</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 190" role="img" aria-label="階段門檻流程">
+      <rect width="900" height="190" fill="#fbfaf6"/>
+      <g font-size="13.5">
+        <rect x="10" y="40" width="150" height="90" rx="12" fill="#e1f1e8" stroke="#2f7d5b"/>
+        <text x="85" y="72" text-anchor="middle" fill="#1f2a2e" font-weight="700">0 個案評估</text>
+        <text x="85" y="94" text-anchor="middle" fill="#5b6b70">PT／OT 量測</text>
+        <text x="85" y="112" text-anchor="middle" fill="#5b6b70">不承重模型</text>
+        <rect x="190" y="40" width="150" height="90" rx="12" fill="#e1f1e8" stroke="#2f7d5b"/>
+        <text x="265" y="72" text-anchor="middle" fill="#1f2a2e" font-weight="700">1 工程原型</text>
+        <text x="265" y="94" text-anchor="middle" fill="#5b6b70">藤椅承重門檻</text>
+        <text x="265" y="112" text-anchor="middle" fill="#5b6b70">不含人體</text>
+        <rect x="370" y="40" width="150" height="90" rx="12" fill="#fbefd9" stroke="#b7791f"/>
+        <text x="445" y="72" text-anchor="middle" fill="#1f2a2e" font-weight="700">2 人體試用</text>
+        <text x="445" y="94" text-anchor="middle" fill="#5b6b70">PT 在旁保護</text>
+        <text x="445" y="112" text-anchor="middle" fill="#5b6b70">次數由 PT 決定</text>
+        <rect x="550" y="40" width="150" height="90" rx="12" fill="#fbefd9" stroke="#b7791f"/>
+        <text x="625" y="72" text-anchor="middle" fill="#1f2a2e" font-weight="700">3 床邊版</text>
+        <text x="625" y="94" text-anchor="middle" fill="#5b6b70">獨立門檻</text>
+        <text x="625" y="112" text-anchor="middle" fill="#5b6b70">縫隙與鬆動測試</text>
+        <rect x="730" y="40" width="160" height="90" rx="12" fill="#fbefd9" stroke="#b7791f"/>
+        <text x="810" y="72" text-anchor="middle" fill="#1f2a2e" font-weight="700">4 提醒模組</text>
+        <text x="810" y="94" text-anchor="middle" fill="#5b6b70">只記錄 → 確認</text>
+        <text x="810" y="112" text-anchor="middle" fill="#5b6b70">接手人 → 通知</text>
+      </g>
+      <g fill="#d9572b">
+        <path d="M162 85 L186 85" stroke="#d9572b" stroke-width="3"/><path d="M186 79 L190 85 L186 91z"/>
+        <path d="M342 85 L366 85" stroke="#d9572b" stroke-width="3"/><path d="M366 79 L370 85 L366 91z"/>
+        <path d="M522 85 L546 85" stroke="#d9572b" stroke-width="3"/><path d="M546 79 L550 85 L546 91z"/>
+        <path d="M702 85 L726 85" stroke="#d9572b" stroke-width="3"/><path d="M726 79 L730 85 L726 91z"/>
+      </g>
+      <text x="10" y="165" font-size="13" fill="#2f7d5b">綠色：目前同意進入</text>
+      <text x="200" y="165" font-size="13" fill="#b7791f">黃色：暫不進入，須先通過前一階段門檻</text>
+    </svg>
+    <figcaption>圖六　階段門檻。任何階段出現扶手滑動、晃動、座墊位移或失去平衡，立即停止並回到上一階段修改。</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:15%">階段</th><th>進入條件</th><th>測試情境與觀察值</th><th>停止條件</th></tr>
+    <tr><td>0 家訪實測</td><td>本人與家屬同意</td><td>家訪實測表 13 項；用實測尺寸重畫俯視動線</td><td>茶几前空間不足（需改配置）</td></tr>
+    <tr><td>1 工程原型</td><td>完成家訪實測與實測俯視圖</td><td><b>門檻 0：原藤椅能否承重</b>（空椅／模擬坐人、下壓與側拉、反覆使用、接頭鬆動、整椅翻覆）；再測握把 B。合格值由工程人員訂定</td><td>藤條裂、接點鬆、傾倒或永久變形 → 改比較其他座椅或扶持點</td></tr>
+    <tr><td>2 人體試用</td><td>工程測試全數通過</td><td>起身、換手三格、走開與坐回全程，先由 PT 逐格核對；協助程度、近似跌倒事件、自評困難度、使用意願。次數由 PT 決定</td><td>滑動、晃動、座墊位移、失去平衡、頭暈、空間不足</td></tr>
+    <tr><td>3 床邊版</td><td>指定床框與床墊組合；安裝後及受壓時的縫隙測試；固定件鬆動與重新安裝檢查通過</td><td>上下床全程、夜間照明下的動作</td><td>出現縫隙或鬆動</td></tr>
+    <tr><td>4 提醒模組</td><td>接手人確認完成；奶奶同意</td><td>日常誤報（只記錄 2–4 週）與「安全控制下模擬指定異常」的辨識結果<b>分開記錄</b>，不合併成單一準確率</td><td>誤報造成困擾或奶奶要求停止</td></tr>
+  </table>
+  <p>床邊版的檢核項目會參考成人可攜式床欄標準所涵蓋的卡夾、標示與使用資訊等風險；未經測試前，不宣稱符合該標準。</p>
+</section>
+
+<section id="fund">
+  <h2>十一、補助與商業化（2026-12-18 更新）</h2>
+  <ul>
+    <li>長照 3.0 自 2026 年 7 月 1 日起：第一組傳統輔具每 3 年最高 4 萬元；第二組智慧科技輔具全租賃每 3 年最高 6 萬元，<b>6 萬元已包含</b>居家無障礙環境改善最高 2 萬元。兩組二擇一。</li>
+    <li>2026 年 7 月首批上架為移動、沐浴排泄、居家照顧床、安全看視四大類共 17 件。2026-12-08 長照輔具產品資料庫查詢平臺公告新增 19 項（本組 2026-12-18 查閱），其中包括「智能輔助站立步態訓練器」與「iSeat 智慧坐壓感測墊」。公告未列各產品的類別與給付碼別；回饋指出站立步態訓練器的產品詳頁列為 EI02 移動類，本組尚待逐項以產品查詢頁核對。<b>不以產品名稱判定給付類別</b>；穩起身目前尚未取得給付碼，實際可否申請仍須核對產品登錄與地方主管機關資訊。</li>
+    <li>依臺北榮總整理的問答集，2026 年 6 月 30 日前已獲第一組給付者，須自照顧計畫核定日起滿 3 年才能申請第二組；選第二組後不能改回第一組。</li>
+  </ul>
+  <h3>模組 E 的商業定位</h3>
+  <p>像劉奶奶這樣的獨居偏癱長者，往往同時需要浴室扶手、步行輔具等傳統項目。若只為一個提醒模組就要改選第二組，機會成本過高。因此模組 E 優先定位為<b>不動用長照額度的低價自費租賃</b>；是否併入全屋安全看視套組，待查核後再評估。</p>
+  <h3>初步替代方案比較</h3>
+  <table>
+    <tr><th>類型</th><th>對劉奶奶的限制</th><th>穩起身的差異</th></tr>
+    <tr><td>夾在沙發下的起身扶手</td><td>藤椅底部無處可夾；不處理座高與助行器位置</td><td>座高、扶手、助行器位置一起配置</td></tr>
+    <tr><td>電動起身椅</td><td>要換掉原藤椅；費用高；練習機會少</td><td>保留原藤椅，由她自己用力起身</td></tr>
+    <tr><td>增高座墊、家具增高腳</td><td>沒有扶持點；可能前滑</td><td>加剛性底板與固定帶，搭配扶手</td></tr>
+    <tr><td>頂天立地扶手桿（市售）</td><td>需實心天花板；位置要由專業評估</td><td>作為方案甲的基礎，重點在個別評估與動線配置</td></tr>
+    <tr><td>緊急救援系統</td><td>需主動按下或配戴</td><td>互補：穩起身管轉位，緊急救援管全屋</td></tr>
+    <tr><td>智慧坐壓感測墊（12 月新上架）</td><td>只感測、不提供扶持</td><td>可作為模組 E 的比較對象</td></tr>
+  </table>
+  <p style="color:#5b6b70">商業企劃待補：實際型號、價格、尺寸、適用條件、安裝與維修成本。</p>
+</section>
+
+<section id="ud">
+  <h2>十二、通用設計七原則評量（補充）</h2>
+  <p class="lead">依課程教材《輔具與通用設計》的七原則與「通用設計評量問卷」（29 題，每原則平均 1–5 分，畫成雷達圖）檢視穩起身。<b>以下分數為小組模擬初評</b>，繳交前請找 2–3 位真人（PT、OT 或長者）以教材問卷重新填寫，再以實際平均取代。</p>
+  <figure class="fig"><svg viewBox="0 0 640 560" width="640" height="560" aria-label="穩起身通用設計七原則小組初評雷達圖，分數依序為平等使用3、彈性使用3、直觀易用4、資訊多元易察3、防止意外並容許錯誤3、省力4、尺寸與空間3"><rect width="640" height="560" fill="#FBFBF8"/><polygon points="320.0,234.0 348.1,247.6 355.1,278.0 335.6,302.4 304.4,302.4 284.9,278.0 291.9,247.6" fill="none" stroke="#D9E1E2"/><polygon points="320.0,198.0 376.3,225.1 390.2,286.0 351.2,334.9 288.8,334.9 249.8,286.0 263.7,225.1" fill="none" stroke="#D9E1E2"/><polygon points="320.0,162.0 404.4,202.7 425.3,294.0 366.9,367.3 273.1,367.3 214.7,294.0 235.6,202.7" fill="none" stroke="#D9E1E2"/><polygon points="320.0,126.0 432.6,180.2 460.4,302.0 382.5,399.7 257.5,399.7 179.6,302.0 207.4,180.2" fill="none" stroke="#D9E1E2"/><polygon points="320.0,90.0 460.7,157.8 495.5,310.1 398.1,432.2 241.9,432.2 144.5,310.1 179.3,157.8" fill="none" stroke="#D9E1E2"/><line x1="320" y1="270" x2="320.0" y2="90.0" stroke="#C9D3D5"/><line x1="320" y1="270" x2="460.7" y2="157.8" stroke="#C9D3D5"/><line x1="320" y1="270" x2="495.5" y2="310.1" stroke="#C9D3D5"/><line x1="320" y1="270" x2="398.1" y2="432.2" stroke="#C9D3D5"/><line x1="320" y1="270" x2="241.9" y2="432.2" stroke="#C9D3D5"/><line x1="320" y1="270" x2="144.5" y2="310.1" stroke="#C9D3D5"/><line x1="320" y1="270" x2="179.3" y2="157.8" stroke="#C9D3D5"/><polygon points="320.0,162.0 404.4,202.7 460.4,302.0 366.9,367.3 273.1,367.3 179.6,302.0 235.6,202.7" fill="#D9572B" fill-opacity=".25" stroke="#D9572B" stroke-width="3"/><text x="320.0" y="74.4" text-anchor="middle" font-size="18" fill="#1F2A2E">平等使用 3</text><text x="477.6" y="150.3" text-anchor="start" font-size="18" fill="#1F2A2E">彈性使用 3</text><text x="516.5" y="320.9" text-anchor="start" font-size="18" fill="#1F2A2E">直觀易用 4</text><text x="407.5" y="457.6" text-anchor="start" font-size="18" fill="#1F2A2E">資訊多元易察 3</text><text x="232.5" y="457.6" text-anchor="end" font-size="18" fill="#1F2A2E">防止意外並容許錯誤 3</text><text x="123.5" y="320.9" text-anchor="end" font-size="18" fill="#1F2A2E">省力 4</text><text x="162.4" y="150.3" text-anchor="end" font-size="18" fill="#1F2A2E">尺寸與空間 3</text></svg><figcaption>圖七　穩起身七原則小組初評雷達圖（模擬分數）。最低的是平等使用、彈性使用、資訊多元、防止意外、尺寸空間，都是 3 分。</figcaption></figure>
+  <table><tr><th style="width:17%">原則</th><th>穩起身的對應設計</th><th style="width:8%">初評</th><th style="width:30%">風險與待改</th></tr><tr><td>1 平等使用</td><td>第一位使用者是劉奶奶，但座墊厚度、扶手高度都設計成可調；不標示「病人專用」外觀</td><td>3／5</td><td>為個案客製，其他長者是否適用未驗證</td></tr><tr><td>2 彈性使用</td><td>扶手框架可左右鏡像安裝（偏癱在左側或右側皆可）；座墊提供平面與前緣微下傾兩種</td><td>3／5</td><td>鏡像安裝的結構強度需重新測</td></tr><tr><td>3 直觀易用</td><td>助行器停放位用地面標記與顏色提示；提醒模組只有一顆發光大按鍵</td><td>4／5</td><td>換手順序需 PT 教學，不能只靠直覺</td></tr><tr><td>4 資訊多元易察</td><td>按鍵用燈光＋聲音；夜間亮地燈</td><td>3／5</td><td>視力與聽力差者的提示方式未測</td></tr><tr><td>5 防止意外並容許錯誤</td><td>止滑腳墊、高位握把、固定帶；失敗起身能否安全坐回，列為測試情境</td><td>3／5</td><td>這是最大風險，全部待工程測試</td></tr><tr><td>6 省力</td><td>增高座面與扶手降低起身用力；仍保留她自己用力的練習</td><td>4／5</td><td>「省力」與「保留練習」要由 PT 取平衡</td></tr><tr><td>7 尺寸與空間</td><td>座高、扶手高度、助行器停放位皆依個案量測</td><td>3／5</td><td>尺寸待到宅實測；走道寬度未知</td></tr></table>
+  <h3>人因工程的三種尺寸策略</h3>
+  <table><tr><th style="width:17%">策略</th><th>穩起身怎麼用</th></tr>
+  <tr><td>極限設計</td><td>以最弱的使用者為基準訂定「最小施力」：扶手起身與助行器停放位不需要用力扣、拉或轉</td></tr>
+  <tr><td>平均設計</td><td>走道與置物台等不影響安全的部分，用一般尺寸，降低成本</td></tr>
+  <tr><td>可調設計</td><td>座墊厚度、扶手高度可分段調整，適應不同身高與座椅；劉奶奶的實測值只是第一組設定</td></tr></table>
+  <div class="callout warn">通用設計不等於「什麼人都適用」。穩起身是依個案量身配置的輔具，但設計時刻意保留可調與鏡像，讓日後能推廣到其他偏癱長者。</div>
+</section>
+
+<section id="refs">
+  <h2>十三、尚待實測清單</h2>
+  <ul>
+    <li>藤椅與床坐下受壓後高度、下陷深度；藤扶手高度與結構強度</li>
+    <li>天花板材質（判斷方案乙可行性）</li>
+    <li>椅前到茶几距離、右前方空隙寬深、助行器尺寸、轉身範圍、走道寬度</li><li>助行器掛袋的原因與替代收納方式</li>
+    <li>床哪一側靠牆、她習慣從哪一側下床</li>
+    <li>PT：右手握力、右側承重、平衡、ㄇ型助行器是否適合、換手順序</li>
+    <li>足部疼痛與鞋具、頭暈或姿勢性血壓、用藥、家中障礙物（見家訪實測表）</li>
+    <li>黃先生、備援聯絡人、所在地緊急救援服務的確認結果</li>
+    <li>長照需要等級、目前是否已使用第一組給付與其核定日</li>
+  </ul>
+</section>
+
+<footer>
+  <b>資料來源</b><br>
+  衛生福利部長期照顧輔具產品資料庫查詢平臺（2026-12-08 產品資訊新增公告；2026-12-18 查閱）。<a href="https://ltcat.mohw.gov.tw/Public/AnnouncementDetail/307">ltcat.mohw.gov.tw</a><br>
+  Ng, S. S. M., et al. (2013). Association of seat height and arm position on the Five Times Sit-to-Stand Test times of stroke survivors. <i>BioMed Research International</i>, 642362. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3784070/">PMC</a><br>
+  ISO 21856:2022 Assistive products — General requirements and test methods. <a href="https://www.iso.org/standard/71986.html">iso.org</a><br>
+  林立峯（2026）。輔具與通用設計［課程教材］。臺北醫學大學；通用設計七原則：Mace 與北卡羅萊納州立大學通用設計中心（1997）。<br>
+  衛生福利部（2026）。長照3.0智慧科技輔具全租賃新制。<a href="https://www.mohw.gov.tw/cp-7401-87062-1.html">mohw.gov.tw</a><br>
+  臺北榮民總醫院。長期照顧服務申請及給付辦法（115年7月1日起實施）輔具及居家無障礙環境改善服務規定問答集。<a href="https://wd.vghtpe.gov.tw/GERM/files/08-11508/03/5_%E9%95%B7%E6%9C%9F%E7%85%A7%E9%A1%A7%E6%9C%8D%E5%8B%99%E7%94%B3%E8%AB%8B%E5%8F%8A%E7%B5%A6%E4%BB%98%E8%BE%A6%E6%B3%95115%E5%B9%B47%E6%9C%881%E6%97%A5%E8%B5%B7%E5%AF%A6%E6%96%BD%E8%BC%94%E5%85%B7%E5%8F%8A%E5%B1%85%E5%AE%B6%E7%84%A1%E9%9A%9C%E7%A4%99%E7%92%B0%E5%A2%83%E6%94%B9%E5%96%84%E6%9C%8D%E5%8B%99%E8%A6%8F%E5%AE%9A-%E5%95%8F%E7%AD%94%E9%9B%86.pdf">PDF</a><br>
+  衛生福利部國民健康署。長者室內跌傷地點。<a href="https://www.mohw.gov.tw/fp-16-70698-1.html">mohw.gov.tw</a><br>
+  (1993). When older adults face the chair-rise challenge. <i>J Am Geriatr Soc, 41</i>(1), 6–10. <a href="https://pubmed.ncbi.nlm.nih.gov/8418126/">PubMed</a><br>
+  Alexander, N. B., Koester, D. J., &amp; Grunawalt, J. A. (1996). Chair design affects how older adults rise from a chair. <i>J Am Geriatr Soc</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/8636577">PubMed</a><br>
+  Hou, M., et al. (2025). Bilateral lower limb symmetry during sit-to-stand and stand-to-sit tasks in stroke patients with hemiplegia. <i>Front Neurol, 16</i>, 1494133. <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2025.1494133/full">Frontiers</a><br>
+  U.S. FDA. Adult Portable Bed Rail Safety. <a href="https://www.fda.gov/bedsafety">fda.gov</a><br>
+  公視新聞網。獨居老人緊急救援系統。<a href="https://news.pts.org.tw/article/744555">pts.org.tw</a>
+  <p>產品圖均為概念示意，非實際產品照片；尺寸待實測。訪談引述與測試數據凡標示「模擬」者，繳交前請以實際紀錄取代。</p>
+</footer>
+</main>
+<script>
+(function(){
+  var root=document.documentElement; root.classList.add('js');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 閱讀進度與目前章節
+  var bar=document.getElementById('progress'), links=[].slice.call(document.querySelectorAll('nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  function onScroll(){
+    var h=document.documentElement; bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    var cur=0; secs.forEach(function(sec,i){ if(sec && sec.getBoundingClientRect().top<120) cur=i; });
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur)});
+    var act=links[cur]; if(act&&act.scrollIntoView&&!act._seen){}
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // 捲動淡入
+  var items=[].slice.call(document.querySelectorAll('main h2, main .lead, main h3, .card, .fig, main table, .callout, main section > ul'));
+  items.forEach(function(el){ el.classList.add('rv'); });
+  document.querySelectorAll('.grid, .decision').forEach(function(g){ [].slice.call(g.children).forEach(function(c,i){ c.style.transitionDelay=(i*110)+'ms'; }); });
+
+  // 階段門檻：方塊依序出現
+  var gateItems=[];
+  var gg=document.querySelector('#gates svg g[font-size]');
+  if(gg){ [].slice.call(gg.children).forEach(function(el){ el.classList.add('gate-item'); gateItems.push(el); }); }
+  var ag=document.querySelector('#gates svg g[fill="#d9572b"]');
+  var arrows=ag?[].slice.call(ag.children):[];
+  arrows.forEach(function(el){ el.classList.add('gate-item'); });
+  function playGates(){
+    var k=0; for(var i=0;i<gateItems.length;i+=4){ for(var j=i;j<i+4&&j<gateItems.length;j++){ gateItems[j].style.transitionDelay=(k*380)+'ms'; gateItems[j].classList.add('on'); }
+      var a1=arrows[k*2],a2=arrows[k*2+1]; [a1,a2].forEach(function(a){ if(a){a.style.transitionDelay=(k*380+220)+'ms'; a.classList.add('on');} }); k++; }
+  }
+  // 雷達圖
+  var poly=document.querySelector('#ud svg polygon[fill="#D9572B"]'); if(poly) poly.classList.add('radar-poly');
+  // 換手路徑線條描繪
+  var draws=[];
+  draws.forEach(function(p){ try{var L=p.getTotalLength(); p.style.strokeDasharray=L; p.style.strokeDashoffset=L; p.style.transition='stroke-dashoffset 1.4s ease .4s';}catch(e){} });
+
+  var hooks={
+    gates:function(){ playGates(); },
+    ud:function(){ if(poly) poly.classList.add('on'); },
+    plan:function(){ draws.forEach(function(p){ p.style.strokeDashoffset=0; }); if(!reduce) setTimeout(play,700); }
+  };
+  function reveal(el){
+    el.classList.add('in');
+    if(el.classList.contains('fig')){ var sec=el.closest('section'); if(sec&&hooks[sec.id]&&!sec._done){ sec._done=1; hooks[sec.id](); } }
+  }
+  if(reduce||!('IntersectionObserver' in window)){ items.forEach(reveal); playGates(); if(poly)poly.classList.add('on'); draws.forEach(function(p){p.style.strokeDashoffset=0}); }
+  else{
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target);} }); },{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+    items.forEach(function(el){ io.observe(el); });
+  }
+  addEventListener('beforeprint',function(){ items.forEach(reveal); playGates(); if(poly)poly.classList.add('on'); });
+
+  // 側面動畫：現況起身 / 使用後起身 / 使用後坐回
+  var POSES={"P0": {"J": {"head": [102, 110], "sh": [98, 142], "hip": [106, 220], "knee": [170, 224], "ankle": [186, 292], "elbow": [112, 186], "hand": [150, 212]}, "F": {"elbow": [118, 184], "hand": [156, 210], "knee": [174, 222], "ankle": [192, 292]}}, "P1": {"J": {"head": [102, 110], "sh": [98, 142], "hip": [106, 220], "knee": [168, 224], "ankle": [160, 292], "elbow": [108, 184], "hand": [140, 202]}, "F": {"elbow": [116, 182], "hand": [146, 198], "knee": [172, 222], "ankle": [166, 292]}}, "P2": {"J": {"head": [176, 136], "sh": [156, 160], "hip": [108, 220], "knee": [166, 226], "ankle": [150, 292], "elbow": [168, 188], "hand": [150, 204]}, "F": {"elbow": [172, 186], "hand": [156, 202], "knee": [170, 224], "ankle": [156, 292]}}, "P3": {"J": {"head": [186, 98], "sh": [168, 124], "hip": [128, 196], "knee": [166, 228], "ankle": [150, 292], "elbow": [170, 166], "hand": [150, 204]}, "F": {"elbow": [176, 164], "hand": [156, 202], "knee": [170, 226], "ankle": [156, 292]}}, "P4": {"J": {"head": [160, 62], "sh": [156, 94], "hip": [154, 170], "knee": [158, 230], "ankle": [152, 292], "elbow": [146, 132], "hand": [151, 166]}, "F": {"elbow": [164, 136], "hand": [172, 176], "knee": [162, 230], "ankle": [158, 292]}}, "P5": {"J": {"head": [165, 63], "sh": [160, 95], "hip": [155, 170], "knee": [159, 230], "ankle": [152, 292], "elbow": [148, 132], "hand": [151, 166]}, "F": {"elbow": [188, 130], "hand": [205, 178], "knee": [163, 230], "ankle": [158, 292]}}, "P5b": {"J": {"head": [166, 63], "sh": [161, 95], "hip": [157, 170], "knee": [163, 230], "ankle": [160, 292], "elbow": [148, 132], "hand": [151, 166]}, "F": {"elbow": [188, 130], "hand": [205, 178], "knee": [168, 230], "ankle": [170, 292]}}, "P3s": {"J": {"head": [186, 98], "sh": [168, 124], "hip": [128, 196], "knee": [166, 228], "ankle": [150, 292], "elbow": [154, 146], "hand": [151, 170]}, "F": {"elbow": [176, 164], "hand": [156, 202], "knee": [170, 226], "ankle": [156, 292]}}, "P6": {"J": {"head": [190, 64], "sh": [184, 96], "hip": [176, 170], "knee": [182, 230], "ankle": [178, 292], "elbow": [200, 134], "hand": [208, 176]}, "F": {"elbow": [210, 132], "hand": [212, 176], "knee": [186, 230], "ankle": [186, 292]}}, "B0": {"J": {"head": [99, 128], "sh": [96, 160], "hip": [106, 238], "knee": [166, 222], "ankle": [176, 292], "elbow": [108, 200], "hand": [138, 214]}, "F": {"elbow": [114, 198], "hand": [144, 212], "knee": [170, 220], "ankle": [182, 292]}}, "B1": {"J": {"head": [158, 154], "sh": [140, 178], "hip": [108, 238], "knee": [166, 224], "ankle": [160, 292], "elbow": [150, 206], "hand": [140, 216]}, "F": {"elbow": [154, 204], "hand": [146, 214], "knee": [170, 222], "ankle": [166, 292]}}, "B2": {"J": {"head": [172, 124], "sh": [156, 150], "hip": [124, 222], "knee": [168, 226], "ankle": [160, 292], "elbow": [158, 188], "hand": [140, 216]}, "F": {"elbow": [162, 186], "hand": [146, 214], "knee": [172, 224], "ankle": [166, 292]}}, "B3a": {"J": {"head": [92, 126], "sh": [90, 158], "hip": [106, 238], "knee": [166, 224], "ankle": [160, 292], "elbow": [104, 198], "hand": [138, 214]}, "F": {"elbow": [110, 196], "hand": [144, 212], "knee": [170, 222], "ankle": [166, 292]}}, "B3b": {"J": {"head": [176, 160], "sh": [154, 180], "hip": [110, 236], "knee": [168, 226], "ankle": [158, 292], "elbow": [160, 206], "hand": [142, 216]}, "F": {"elbow": [164, 204], "hand": [148, 214], "knee": [172, 224], "ankle": [164, 292]}}, "B4": {"J": {"head": [166, 62], "sh": [162, 94], "hip": [158, 170], "knee": [164, 230], "ankle": [158, 292], "elbow": [182, 126], "hand": [202, 148]}, "F": {"elbow": [186, 124], "hand": [208, 144], "knee": [168, 230], "ankle": [164, 292]}}, "B5": {"J": {"head": [196, 74], "sh": [184, 104], "hip": [164, 172], "knee": [170, 230], "ankle": [160, 292], "elbow": [206, 142], "hand": [230, 176]}, "F": {"elbow": [212, 140], "hand": [236, 178], "knee": [174, 230], "ankle": [166, 292]}}, "B5b": {"J": {"head": [190, 72], "sh": [178, 102], "hip": [162, 172], "knee": [170, 230], "ankle": [160, 292], "elbow": [198, 140], "hand": [218, 176]}, "F": {"elbow": [204, 138], "hand": [224, 178], "knee": [174, 230], "ankle": [166, 292]}}, "B6": {"J": {"head": [209, 64], "sh": [203, 96], "hip": [195, 170], "knee": [201, 230], "ankle": [197, 292], "elbow": [219, 134], "hand": [227, 176]}, "F": {"elbow": [229, 132], "hand": [231, 176], "knee": [205, 230], "ankle": [205, 292]}}}, STEPS={"B": [["坐在低藤椅上", "可能出現：座面只到小腿，膝蓋高於髖部，起身更費力", "放在腿上", "放在腿上", "在膝蓋前方", 0], ["撐低又圓的藤扶手起身", "可能出現：力量不夠、跌坐回去，要試好幾次", "撐左扶手", "撐右扶手", "沒有後收", 0], ["前後晃動身體借力", "可能出現：靠慣性起身，容易往前衝或往後倒", "撐扶手", "撐扶手", "沒有後收", 0], ["站直後扶手太低，手只能放開", "可能出現：沒有支撐點、身體搖晃（最危險的一刻）", "懸空", "懸空", "原地，站不穩", 0], ["伸手去拉右側的助行器", "可能出現：無力的右手出力；掛袋讓助行器晃動、傾斜", "伸向助行器", "拉助行器", "原地，身體前傾", 0], ["推著助行器走開", "可能出現：袋子晃動，可能勾到腳", "握助行器", "握助行器", "邁步", 0]], "A": [["坐在加了增高墊的藤椅上", "預期改善／待測試：膝蓋約與髖部同高", "扶左藤扶手", "扶右藤扶手", "後收到膝蓋下方", 0], ["前傾，雙手撐藤扶手", "預期改善／待測試：止滑腳墊減少藤椅滑動", "撐左藤扶手", "撐右藤扶手", "後收、腳掌平放", 0], ["站穩並握 B", "預期改善／待測試：站直後仍有支撐點", "握延伸握把 B", "空著，貼在身側", "朝前，與肩同寬", 1], ["右手確實握住助行器，腳步轉向", "待測試：右手握力；轉身時與茶几的距離（D1、D4）", "仍握 B", "握助行器近側把手", "小步轉向右前方", 1], ["左手最後離開 B", "待測試：換手瞬間的平衡；助行器會不會被帶動", "離開 B，握助行器", "握助行器", "站進助行器框內", 1], ["推著助行器走開", "待確認：走道路徑是否足夠（D3）", "握助行器", "握助行器", "邁步", 0]], "S": [["推助行器回到椅前", "待確認：茶几旁的路徑走不走得過", "握助行器", "握助行器", "面向藤椅前進", 0], ["小步轉身、背對藤椅，退到小腿碰到椅緣", "待測試：轉身空間；是否對準椅面", "握助行器", "握助行器", "小步轉身、後退", 1], ["左手先握 B", "待測試：換手時的平衡", "握延伸握把 B", "仍握助行器", "不動", 1], ["右手改扶右藤扶手，身體前傾", "待測試：右手能否撐住；助行器會不會被推走", "握 B", "扶右藤扶手", "不動", 1], ["控制下降，慢慢坐下", "待測試：下降速度；會不會「跌坐」", "從 B 移到左扶手", "扶右藤扶手", "不動", 0], ["坐穩，確認坐墊沒有位移", "待測試：坐回時增高墊是否位移", "扶扶手", "扶扶手", "調整到平放", 0]]};
+  var E=function(id){return document.getElementById(id)};
+  if(!E('sv-torso')) return;
+  var btn=E('playBtn'), both=E('bothBtn'), txt=E('stepText'), list=E('stepList'), nextBtn=E('nextBtn'), stepModeEl=E('stepMode');
+  var tabs={A:E('tabA'),B:E('tabB'),S:E('tabS')};
+  var walkerG=E('sv-walker'), bodyG=E('sv-body'), armG=E('sv-arm'), fade=[bodyG,armG,E('sv-warn')];
+  fade.forEach(function(e){ e.style.transition='opacity .45s'; });
+  function seg(){ var a=arguments, d='M'+a[0][0].toFixed(1)+' '+a[0][1].toFixed(1); for(var i=1;i<a.length;i++) d+=' L'+a[i][0].toFixed(1)+' '+a[i][1].toFixed(1); return d; }
+  function mv(p,dx,dy){ return [p[0]+(dx||0),p[1]+(dy||0)]; }
+  var mode='A', cur;
+  function fresh(){ cur={P:POSES[mode==='B'?'B0':(mode==='S'?'P6':'P0')],dx:(mode==='S'?320:0),sw:0,sway:0,wdx:0,tilt:0,bag:0,flip:(mode==='S'?-1:1)}; }
+  function render(){
+    var J=cur.P.J,F=cur.P.F,dx=cur.dx,sw=cur.sw,sy=cur.sway;
+    var s=function(p){return mv(p,dx)}, u=function(p){return mv(p,dx+sy)};
+    var ka=mv(s(J.ankle),10*sw), fa=mv(s(F.ankle),-10*sw), kk=mv(s(J.knee),5*sw), fk=mv(s(F.knee),-5*sw);
+    E('sv-fthigh').setAttribute('d',seg(s(J.hip),fk,fa));
+    E('sv-ffoot').setAttribute('d',seg(fa,mv(fa,16,1)));
+    E('sv-fupper').setAttribute('d',seg(u(J.sh),u(F.elbow)));
+    E('sv-flower').setAttribute('d',seg(u(F.elbow),u(F.hand)));
+    E('sv-thigh').setAttribute('d',seg(s(J.hip),kk));
+    E('sv-shin').setAttribute('d',seg(kk,ka));
+    E('sv-foot').setAttribute('d',seg(ka,mv(ka,17,1)));
+    E('sv-torso').setAttribute('d',seg(s(J.hip),u(J.sh)));
+    var hd=u(J.head);
+    E('sv-hair').setAttribute('cx',hd[0]-3); E('sv-hair').setAttribute('cy',hd[1]-3);
+    E('sv-face').setAttribute('cx',hd[0]+2); E('sv-face').setAttribute('cy',hd[1]+2);
+    E('sv-band').setAttribute('d','M'+(hd[0]-12)+' '+(hd[1]-6)+' Q'+(hd[0]-2)+' '+(hd[1]-20)+' '+(hd[0]+13)+' '+(hd[1]-8));
+    E('sv-eye').setAttribute('cx',hd[0]+10); E('sv-eye').setAttribute('cy',hd[1]);
+    E('sv-upper').setAttribute('d',seg(u(J.sh),u(J.elbow)));
+    E('sv-lower').setAttribute('d',seg(u(J.elbow),u(J.hand)));
+    var hn=u(J.hand); E('sv-hand').setAttribute('cx',hn[0]); E('sv-hand').setAttribute('cy',hn[1]);
+    var base=(mode==='B'?31:0)+cur.wdx+dx;
+    walkerG.setAttribute('transform','translate('+base+',0) rotate('+cur.tilt+' 205 300)');
+    E('sv-bag').setAttribute('transform','rotate('+cur.bag+' 226 184)');
+    var c=J.hip[0]+dx, f=cur.flip, tr=(f===1)?'':'translate('+c+',0) scale('+f.toFixed(3)+',1) translate('+(-c)+',0)';
+    bodyG.setAttribute('transform',tr); armG.setAttribute('transform',tr);
+  }
+  function lerpP(A,B,t){ var o={J:{},F:{}}; ['J','F'].forEach(function(k){ for(var j in A[k]){ o[k][j]=[A[k][j][0]+(B[k][j][0]-A[k][j][0])*t, A[k][j][1]+(B[k][j][1]-A[k][j][1])*t]; } }); return o; }
+  var ease=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+  var token=0, waiter=null;
+  function tween(ms,fn,lin){ var my=token; return new Promise(function(res,rej){ var t0=performance.now(); (function f(now){ if(my!==token) return rej('stop'); var t=Math.min(1,(now-t0)/ms); fn(lin?t:ease(t)); render(); t<1?requestAnimationFrame(f):res(); })(t0); }); }
+  function to(name,ms){ var A=cur.P,B=POSES[name]; return tween(ms,function(t){ cur.P=lerpP(A,B,t); }); }
+  function wait(ms){ var my=token; return new Promise(function(r,rej){ setTimeout(function(){ my===token?r():rej('stop'); },ms); }); }
+  // 停格：每步停格模式下等「下一步」；否則換手三格多停一會
+  function hold(ms,isHold){
+    if(stepModeEl.checked){ var my=token; nextBtn.classList.add('show'); return new Promise(function(r,rej){ waiter=function(){ nextBtn.classList.remove('show'); waiter=null; my===token?r():rej('stop'); }; }); }
+    return wait(isHold?ms+2200:ms);
+  }
+  nextBtn.addEventListener('click',function(){ if(waiter) waiter(); });
+  function mark(x,y,good){ var w=E('sv-warn'); if(x==null){ w.setAttribute('opacity',0); return; } w.setAttribute('transform','translate('+(x+cur.dx)+','+y+')'); w.setAttribute('opacity',1); E('sv-warn-c').setAttribute('stroke',good?'#2F7D5B':'#D9572B'); }
+  // 俯視同步
+  var PG=[['pv-p1','pv-b1'],['pv-p2','pv-b2'],['pv-p2b','pv-b2'],['pv-p3','pv-b3'],[null,'pv-b4']];
+  var PMAP={A:[0,0,1,2,3,4],S:[4,1,1,1,0,0]};
+  function plan(k){ ['pv-p1','pv-p2','pv-p2b','pv-p3'].forEach(function(id,i){ var g=E(id); if(!g) return; var on=(PG[k]&&PG[k][0]===id);
+      var def=(id==='pv-p1')?1:(id==='pv-p2b'?0:.45); g.setAttribute('opacity', k<0?def:(on?1:(id==='pv-p2b'?0:.3)));
+      var el=g.querySelector('ellipse'); el.setAttribute('stroke',on?'#D9572B':'#FBFAF6'); el.setAttribute('stroke-width',on?4:2); });
+    ['pv-b1','pv-b2','pv-b3','pv-b4'].forEach(function(id){ var b=E(id); if(b) b.querySelector('rect').setAttribute('fill',(PG[k]&&PG[k][1]===id)?'#D9572B':'#4A6A78'); });
+    var w=E('pv-walk'); if(w){ w.style.strokeWidth=(k===4?7:4); } var r=E('pv-route'); if(r){ r.style.strokeWidth=(k===1||k===2||k===3?6:3); } }
+  function buildList(){ list.innerHTML=''; STEPS[mode].forEach(function(s,i){ var li=document.createElement('li'); if(s[5]) li.className='hold'; li.innerHTML='<b>'+(i+1)+'　'+s[0]+'</b><span class="'+(mode==='B'?'bad':'good')+'">'+s[1]+'</span>'; list.appendChild(li); }); }
+  function limbs(i){ var s=STEPS[mode][i]; E('lhS').textContent=s?s[2]:'—'; E('rhS').textContent=s?s[3]:'—'; E('ftS').textContent=s?s[4]:'—'; }
+  function step(i){ [].forEach.call(list.children,function(li,k){ li.classList.toggle('now',k===i); }); txt.textContent=(i+1)+'／6　'+STEPS[mode][i][0]; limbs(i); if(PMAP[mode]) plan(PMAP[mode][i]); }
+  function setMode(m){
+    mode=m; for(var k in tabs) tabs[k].classList.toggle('on',k===m);
+    var A=(m!=='B');
+    E('sv-chair-a').style.display=A?'':'none'; E('sv-chair-b').style.display=A?'none':'';
+    E('sv-grip').style.display=A?'':'none'; E('sv-bag').style.display=A?'none':'';
+    E('sv-lab-a').style.display=A?'':'none'; E('sv-lab-b').style.display=A?'none':'';
+    E('sv-title').textContent=m==='B'?'現況（可能出現的情況）':(m==='A'?'使用後：起身（預期，待測試）':'使用後：坐回椅子（預期，待測試）');
+    E('sv-title').setAttribute('fill',A?'#2F7D5B':'#B8461F');
+    fresh(); mark(null); render(); buildList(); plan(-1); limbs(-1); txt.textContent='';
+    nextBtn.classList.remove('show'); waiter=null;
+  }
+  function playA(){
+    step(0); mark(138,222,true);
+    return wait(900).then(function(){ return to('P1',1200); }).then(function(){ return hold(600); })
+    .then(function(){ step(1); mark(118,296,true); return to('P2',1300); }).then(function(){ return hold(400); })
+    .then(function(){ step(2); mark(151,170,true); return to('P3',1000); })
+    .then(function(){ return to('P4',1300); }).then(function(){ return hold(600,1); })
+    .then(function(){ step(3); mark(205,178,true); return to('P5',1600); })
+    .then(function(){ mark(165,292,true); return to('P5b',1200); }).then(function(){ return hold(600,1); })
+    .then(function(){ step(4); mark(151,170,true); return to('P6',1800); }).then(function(){ return hold(600,1); })
+    .then(function(){ step(5); mark(null); E('sv-wlabel').style.opacity=0;
+      return tween(3200,function(t){ cur.dx=470*t; cur.sw=Math.sin(t*Math.PI*6); },true); })
+    .then(function(){ txt.textContent='使用後的動作為預期，第 3～5 步要由 PT／OT 逐格核對'; E('sv-wlabel').style.opacity=1; });
+  }
+  function playB(){
+    step(0); mark(166,222,false);
+    return hold(1800)
+    .then(function(){ step(1); mark(140,216,false); return to('B1',900); })
+    .then(function(){ return to('B2',700); }).then(function(){ return wait(200); })
+    .then(function(){ return to('B0',420); }).then(function(){ return wait(700); })
+    .then(function(){ return to('B1',700); }).then(function(){ return to('B2',600); })
+    .then(function(){ return to('B0',420); }).then(function(){ return hold(500); })
+    .then(function(){ step(2); mark(110,236,false); return to('B3a',550); })
+    .then(function(){ return to('B3b',420); }).then(function(){ return to('B3a',450); }).then(function(){ return to('B3b',400); })
+    .then(function(){ step(3); return to('B4',800); })
+    .then(function(){ mark(190,120,false); return tween(1800,function(t){ cur.sway=10*Math.sin(t*Math.PI*5)*(1-0.6*t); },true); })
+    .then(function(){ cur.sway=0; return hold(300); })
+    .then(function(){ step(4); mark(232,178,false); return to('B5',1000); })
+    .then(function(){ var A=cur.P; return tween(900,function(t){ cur.P=lerpP(A,POSES.B5b,t); cur.wdx=-12*t; cur.tilt=-7*t; cur.bag=16*Math.sin(t*Math.PI*3); }); })
+    .then(function(){ return tween(1300,function(t){ cur.tilt=-7*(1-t); cur.bag=12*Math.sin(t*Math.PI*4)*(1-t); }); })
+    .then(function(){ return hold(200); })
+    .then(function(){ step(5); mark(null); return to('B6',800); })
+    .then(function(){ return tween(3200,function(t){ cur.dx=420*t; cur.sw=Math.sin(t*Math.PI*6); cur.bag=10*Math.sin(t*Math.PI*9); },true); })
+    .then(function(){ txt.textContent='現況為可能出現的情況，起身次數與晃動程度待 PT 實測記錄'; });
+  }
+  function playS(){
+    step(0); E('sv-wlabel').style.opacity=0;
+    return tween(2600,function(t){ cur.dx=320-240*t; cur.sw=Math.sin(t*Math.PI*5); },true)
+    .then(function(){ cur.sw=0; return hold(400); })
+    .then(function(){ step(1); mark(170,292,true); return tween(1400,function(t){ cur.flip=-1+2*t; cur.dx=80-40*t; }); })
+    .then(function(){ cur.flip=1; return tween(1000,function(t){ cur.dx=40-40*t; cur.sw=0.4*Math.sin(t*Math.PI*3); }); })
+    .then(function(){ cur.sw=0; E('sv-wlabel').style.opacity=1; return hold(500,1); })
+    .then(function(){ step(2); mark(151,170,true); return to('P5',1300); }).then(function(){ return hold(500,1); })
+    .then(function(){ step(3); mark(156,204,true); return to('P3s',1500); }).then(function(){ return hold(500,1); })
+    .then(function(){ step(4); mark(118,226,true); return to('P2',2200); })
+    .then(function(){ return to('P1',1000); }).then(function(){ return hold(400); })
+    .then(function(){ step(5); mark(118,226,true); return to('P0',1100); })
+    .then(function(){ txt.textContent='坐回流程為預期動作，對位與下降速度待 PT 觀察'; });
+  }
+  function fadeReset(){ fade.forEach(function(e){ e.style.opacity=0; }); return wait(450).then(function(){ fresh(); mark(null); render(); fade.forEach(function(e){ e.style.opacity=1; }); }); }
+  function finish(){ btn.disabled=false; both.disabled=false; btn.textContent='↻ 重播這一版'; [].forEach.call(list.children,function(li){li.classList.remove('now')}); plan(-1); limbs(-1); }
+  function run(seq){
+    token++; btn.disabled=true; both.disabled=true; btn.textContent='播放中…';
+    var p;
+    if(seq==='both'){ setMode('B'); p=playB().then(function(){ return wait(1800); }).then(function(){ setMode('A'); return wait(500); }).then(playA); }
+    else { setMode(mode); p=(mode==='A'?playA():(mode==='B'?playB():playS())); }
+    p.then(function(){ return wait(2400); }).then(fadeReset).then(finish).catch(function(){});
+  }
+  function stopAnd(m){ token++; fade.forEach(function(e){ e.style.opacity=1; }); setMode(m); btn.disabled=false; both.disabled=false; btn.textContent='▶ 播放這一版'; }
+  tabs.A.addEventListener('click',function(){ stopAnd('A'); });
+  tabs.B.addEventListener('click',function(){ stopAnd('B'); });
+  tabs.S.addEventListener('click',function(){ stopAnd('S'); });
+  btn.addEventListener('click',function(){ run('one'); });
+  both.addEventListener('click',function(){ run('both'); });
+  var touched=false; [tabs.A,tabs.B,tabs.S,btn,both,stepModeEl].forEach(function(e){ e.addEventListener('click',function(){ touched=true; },true); });
+  var play=function(){ if(!touched) run('both'); };
+  setMode('A');
+})();
+</script>
+</body>
+</html>
